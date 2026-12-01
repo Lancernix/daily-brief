@@ -1,0 +1,324 @@
+{
+  "$comment": "v2 配置。分类顺序 = categories 数组顺序；网页设置页保存时会回写这里。",
+  "version": 2,
+  "server": {
+    "port": 4310,
+    "host": "127.0.0.1",
+    "requireLoginToView": false,
+    "sessionDays": 30
+  },
+  "output": {
+    "dir": "output",
+    "keepArchiveDays": 30
+  },
+  "caps": {
+    "total": 30,
+    "perBoard": 8,
+    "minPerBoard": 1
+  },
+  "categories": [
+    {
+      "key": "politics",
+      "label": "时政要闻",
+      "quota": 6,
+      "enabled": true
+    },
+    {
+      "key": "society",
+      "label": "社会热点",
+      "quota": 8,
+      "enabled": true
+    },
+    {
+      "key": "business",
+      "label": "财经商业",
+      "quota": 5,
+      "enabled": true
+    },
+    {
+      "key": "tech",
+      "label": "科技开发",
+      "quota": 7,
+      "enabled": true
+    },
+    {
+      "key": "sports",
+      "label": "体育",
+      "quota": 2,
+      "enabled": true
+    },
+    {
+      "key": "esports",
+      "label": "电竞游戏",
+      "quota": 2,
+      "enabled": true
+    },
+    {
+      "key": "entertainment",
+      "label": "娱乐",
+      "quota": 0,
+      "enabled": false
+    }
+  ],
+  "boards": [
+    {
+      "key": "thepaper",
+      "name": "澎湃新闻",
+      "category": "politics",
+      "limit": 6,
+      "enabled": true
+    },
+    {
+      "key": "qq-news",
+      "name": "腾讯新闻",
+      "category": "politics",
+      "limit": 6,
+      "enabled": true
+    },
+    {
+      "key": "bbc-cn",
+      "name": "BBC 中文",
+      "category": "politics",
+      "limit": 6,
+      "enabled": true,
+      "$note": "代理，繁体"
+    },
+    {
+      "key": "bbc-world",
+      "name": "BBC World",
+      "category": "politics",
+      "limit": 5,
+      "enabled": true,
+      "$note": "代理，英文"
+    },
+    {
+      "key": "aljazeera",
+      "name": "半岛电视台",
+      "category": "politics",
+      "limit": 5,
+      "enabled": true,
+      "$note": "代理，英文"
+    },
+    {
+      "key": "toutiao",
+      "name": "今日头条",
+      "category": "politics",
+      "limit": 6,
+      "enabled": true
+    },
+    {
+      "key": "zhihu",
+      "name": "知乎热榜",
+      "category": "society",
+      "limit": 8,
+      "enabled": true
+    },
+    {
+      "key": "weibo",
+      "name": "微博热搜",
+      "category": "society",
+      "limit": 8,
+      "enabled": true
+    },
+    {
+      "key": "baidu",
+      "name": "百度热搜",
+      "category": "society",
+      "limit": 8,
+      "enabled": true
+    },
+    {
+      "key": "36kr",
+      "name": "36氪",
+      "category": "business",
+      "limit": 6,
+      "enabled": true
+    },
+    {
+      "key": "ft-cn",
+      "name": "FT 中文网",
+      "category": "business",
+      "limit": 6,
+      "enabled": true,
+      "$note": "代理，简体"
+    },
+    {
+      "key": "cnbc",
+      "name": "CNBC",
+      "category": "business",
+      "limit": 5,
+      "enabled": true,
+      "$note": "代理，英文"
+    },
+    {
+      "key": "bbc-biz",
+      "name": "BBC 财经",
+      "category": "business",
+      "limit": 5,
+      "enabled": true,
+      "$note": "代理，英文"
+    },
+    {
+      "key": "ithome",
+      "name": "IT之家",
+      "category": "tech",
+      "limit": 8,
+      "enabled": true
+    },
+    {
+      "key": "sspai",
+      "name": "少数派",
+      "category": "tech",
+      "limit": 5,
+      "enabled": true
+    },
+    {
+      "key": "github",
+      "name": "GitHub 趋势",
+      "category": "tech",
+      "limit": 6,
+      "enabled": true
+    },
+    {
+      "key": "juejin",
+      "name": "稀土掘金",
+      "category": "tech",
+      "limit": 6,
+      "enabled": true
+    },
+    {
+      "key": "v2ex",
+      "name": "V2EX",
+      "category": "tech",
+      "limit": 5,
+      "enabled": true,
+      "$note": "代理"
+    },
+    {
+      "key": "hackernews",
+      "name": "Hacker News",
+      "category": "tech",
+      "limit": 5,
+      "enabled": true
+    },
+    {
+      "key": "producthunt",
+      "name": "Product Hunt",
+      "category": "tech",
+      "limit": 5,
+      "enabled": true
+    },
+    {
+      "key": "hupu",
+      "name": "虎扑",
+      "category": "sports",
+      "limit": 6,
+      "enabled": true
+    },
+    {
+      "key": "ngabbs",
+      "name": "NGA",
+      "category": "sports",
+      "limit": 6,
+      "enabled": true
+    },
+    {
+      "key": "yystv",
+      "name": "游研社",
+      "category": "esports",
+      "limit": 6,
+      "enabled": true
+    },
+    {
+      "key": "lol",
+      "name": "英雄联盟",
+      "category": "esports",
+      "limit": 5,
+      "enabled": true
+    },
+    {
+      "key": "bilibili",
+      "name": "B站热门",
+      "category": "entertainment",
+      "limit": 6,
+      "enabled": false
+    },
+    {
+      "key": "douban-movie",
+      "name": "豆瓣新片",
+      "category": "entertainment",
+      "limit": 5,
+      "enabled": false
+    },
+    {
+      "key": "linuxdo",
+      "name": "LinuxDo",
+      "category": "tech",
+      "limit": 5,
+      "enabled": false,
+      "$reason": "Cloudflare 真人验证，脚本拿不到"
+    },
+    {
+      "key": "huxiu",
+      "name": "虎嗅",
+      "category": "business",
+      "limit": 6,
+      "enabled": false,
+      "$reason": "服务端反爬，全端点 405"
+    }
+  ],
+  "block": {
+    "$comment": "命中的条目直接丢弃。正则不区分大小写。想临时关掉某组，把 enabled 改 false。",
+    "groups": [
+      {
+        "id": "celebrity",
+        "label": "明星八卦 & 综艺",
+        "enabled": true,
+        "patterns": [
+          "官宣(恋情|结婚|分手|离婚|怀孕|生子)",
+          "(恋情|绯闻|婚变|离婚|复合|求婚|订婚)曝光",
+          "(疑似|被曝)(恋爱|同居|结婚|分手|离婚)",
+          "综艺|真人秀|选秀|成团|出道|塌房|粉丝|应援|打榜|控评",
+          "(顶流|爱豆|小生|小花)(?![\\u4e00-\\u9fa5]{0,2}(?:公司|企业))",
+          "(演唱会|见面会|专辑|新歌|MV)(?!.*(?:票务|产业|公司))",
+          "红毯|时装周|时尚盛典|品牌盛典|颁奖典礼"
+        ]
+      },
+      {
+        "id": "shortvideo",
+        "label": "短视频 / 网红热点",
+        "enabled": true,
+        "patterns": [
+          "(网红|探店|穿搭|美妆|旅行)(博主|主播|达人|打卡)",
+          "(博主|主播)(探店|带货|开箱|整活|日常)",
+          "出片|爆改|变装|斗舞|整活",
+          "(抖|快)(音|手)热(梗|搜|点)|冲上热搜",
+          "笑不活了|太真实了|破防|泪目|谁懂啊|家人们|爷青回|氛围感|电子木鱼"
+        ]
+      },
+      {
+        "id": "clickbait",
+        "label": "标题党 & 营销号",
+        "enabled": true,
+        "patterns": [
+          "震惊|惊呆|炸锅|炸裂|全网(?:都|疯)|速看|必看|紧急提醒",
+          "刚刚[，,]|定了[！!]|重要通知|最后一天",
+          "^(?:[0-9]+个|这几|三个|五个).{0,12}(?:细节|信号|真相|迹象)",
+          "(?:千万|万万)(?:别|不要)(?:再)?",
+          "看完(?:沉默了|我)|不转不是|转发这条"
+        ]
+      }
+    ],
+    "whitelist": [
+      "产业|行业|公司|财报|融资|IPO|上市|监管|政策|法院|判决|警方|通报|研究|论文|开源|发布"
+    ]
+  },
+  "dedupe": {
+    "similarity": 0.62
+  },
+  "render": {
+    "title": "每日速递",
+    "subtitle": "只留我关心的那几十条",
+    "showBlockedStat": true
+  }
+}

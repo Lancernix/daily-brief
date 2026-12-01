@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#F7F4EE">
+<meta name="robots" content="noindex">
+<title>登录 · 每日速递</title>
+<link rel="stylesheet" href="/assets/tokens.css">
+<link rel="stylesheet" href="/assets/app.css">
+</head>
+<body>
+<main class="auth">
+  <div class="auth-inner">
+    <div class="auth-card">
+      <div class="auth-kicker">DAILY BRIEF · 设置</div>
+      <h1>每日速递</h1>
+      <p class="auth-sub">输入口令进入设置，登录状态保持 30 天。</p>
+
+      <form class="auth-form" method="post" action="/login" autocomplete="on">
+        <span class="auth-err" id="err" role="alert" hidden>
+          <span class="mark" aria-hidden="true"></span><span>口令不对</span>
+        </span>
+
+        <label class="auth-label" for="password">口令</label>
+        <input
+          class="auth-input"
+          id="password"
+          name="password"
+          type="password"
+          inputmode="text"
+          autocomplete="current-password"
+          placeholder="请输入口令"
+          spellcheck="false"
+          autocapitalize="off"
+          autocorrect="off"
+          required
+          autofocus>
+
+        <button class="btn btn-primary" type="submit">进入设置</button>
+      </form>
+    </div>
+
+    <div class="auth-foot">
+      <a href="/">← 回速递</a>
+      <span class="auth-hint">仅本机</span>
+    </div>
+  </div>
+</main>
+
+<script>
+  // 服务端登录失败会 302 回 /login?e=1
+  if (new URLSearchParams(location.search).get('e')) {
+    document.getElementById('err').hidden = false
+    var input = document.getElementById('password')
+    input.setAttribute('aria-invalid', 'true')
+    input.setAttribute('aria-describedby', 'err')
+    input.select()
+  }
+</script>
+</body>
+</html>

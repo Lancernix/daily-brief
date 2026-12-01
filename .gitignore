@@ -1,0 +1,5 @@
+node_modules/
+logs/
+output/
+config/auth.json
+.DS_Store

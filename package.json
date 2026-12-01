@@ -1,0 +1,16 @@
+{
+  "name": "daily-brief",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "个人化每日热榜速递：聚合、过滤、渲染静态速递页 + 本地 Web 配置台",
+  "scripts": {
+    "start": "node src/server/index.mjs",
+    "brief": "node src/index.mjs",
+    "test:sources": "node scripts/test-source.mjs",
+    "test:pipeline": "node scripts/test-pipeline.mjs"
+  },
+  "dependencies": {
+    "dailyhot-api": "^2.0.8"
+  }
+}

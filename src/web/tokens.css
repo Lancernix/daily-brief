@@ -1,0 +1,272 @@
+/* ============================================================
+ * 每日速递 · 设计令牌（tokens）
+ *
+ * 体系来源：panel-art-director（面板型界面视觉系统）
+ * 色阶由 ramp_gen.py --hue 45 生成暖中性阶，品牌阶按「暖纸 + 陶土橙」手工定标。
+ * 规矩：组件里禁止出现散落的十六进制色值，一律 var(--*)。
+ * ============================================================ */
+
+/* ---------- 1. 原始色阶（只在这里出现具体色值） ---------- */
+:root {
+  /* 中性阶 —— 暖调灰，直接对齐 output/index.html 的纸感（hue≈40，越深越偏棕） */
+  --n0: #fcfaf6;   /* 卡片面 */
+  --n25: #f7f4ee;  /* 页面底（速递页一直用这个） */
+  --n50: #f1ede4;  /* 次区 / 表头 */
+  --n100: #eae5da; /* 输入底 / 三级面 */
+  --n150: #e4ded2; /* 主分隔线 */
+  --n200: #d8d1c3; /* 强边界 / 开关轨道 */
+  --n300: #c6bdab;
+  --n400: #a69e90;
+  --n500: #8a8275;
+  --n600: #6c665c;
+  --n700: #4e4a43;
+  --n800: #3b3731;
+  --n900: #2f2c27;
+  --n950: #232019;
+  --n1000: #17140f;
+
+  /* 品牌阶 —— 陶土橙，唯一强调色：只在 CTA / 选中 / 链接 / 序号上出现 */
+  --b50: #fdf2ee;
+  --b100: #fae3db;
+  --b200: #f3cbbd;
+  --b300: #eaae9a;
+  --b400: #e19179;
+  --b500: #d97757; /* 品牌主色 */
+  --b600: #c05f41;
+  --b700: #9e4a30;
+  --b800: #7c3a26;
+  --b900: #5c2b1b;
+  --b950: #3d1c11;
+
+  /* 语义阶 —— 只留 5 档，每档 4 变体 */
+  --success-bg: #e4f3e8;
+  --success-border: #b9dfc4;
+  --success-fg: #1c6b3f;
+  --success-solid: #2c834f;
+
+  --warning-bg: #fbeed8;
+  --warning-border: #eed3a3;
+  --warning-fg: #7d5a00;
+  --warning-solid: #9a7000;
+
+  --danger-bg: #fcebe7;
+  --danger-border: #f3c5ba;
+  --danger-fg: #9c3a2c;
+  --danger-solid: #b84a38;
+
+  --info-bg: #e8f1f6;
+  --info-border: #bcd6e4;
+  --info-fg: #1f5f7d;
+  --info-solid: #2b7699;
+}
+
+/* ---------- 2. 语义令牌 ---------- */
+:root,
+[data-theme='light'] {
+  color-scheme: light;
+
+  /* 平面：靠明度差分块，不靠阴影 */
+  --bg: var(--n25);
+  --bg-subtle: var(--n50);
+  --bg-muted: var(--n100);
+  --surface: var(--n0);
+  --surface-hover: var(--n50);
+  --surface-active: var(--n100);
+
+  /* 文字：4 级，必须同时使用才有层次 */
+  --text-1: var(--n950);
+  --text-2: var(--n700);
+  --text-3: var(--n600);
+  --text-4: var(--n500);
+  /* 反白字：陶土橙底上用近黑而非纯白（纯白只有 3.12:1，不达标） */
+  --text-on-brand: #2a140a;
+
+  --border: rgba(19, 16, 14, 0.1);
+  --border-strong: rgba(19, 16, 14, 0.18);
+  --border-subtle: rgba(19, 16, 14, 0.06);
+  --ring: var(--b600);
+
+  --brand: var(--b500);
+  --brand-hover: var(--b600);
+  --brand-subtle: var(--b50);
+  --brand-border: var(--b200);
+  --brand-fg: var(--b700);
+}
+
+/* 深色暂时不做完整主题，但令牌留位，避免以后返工 */
+[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #12100f;
+  --bg-subtle: #171513;
+  --bg-muted: #1e1b19;
+  --surface: #1b1816;
+  --surface-hover: #241f1c;
+  --surface-active: #2c2623;
+
+  --text-1: #f4f0ee;
+  --text-2: #c2bab5;
+  --text-3: #9c948f;
+  --text-4: #7b736e;
+  --text-on-brand: #17110e;
+
+  --border: rgba(255, 255, 255, 0.09);
+  --border-strong: rgba(255, 255, 255, 0.18);
+  --border-subtle: rgba(255, 255, 255, 0.05);
+  --ring: var(--b300);
+
+  --brand: var(--b400);
+  --brand-hover: var(--b300);
+  --brand-subtle: #2e1c14;
+  --brand-border: #4a2a1d;
+  --brand-fg: var(--b300);
+
+  /* 组件层别名在深色下也要有值，否则会串回浅色令牌 */
+  --bg-card: var(--surface);
+  --bg-tert: var(--bg-muted);
+}
+
+/* ---------- 3. 非色彩令牌 ---------- */
+:root {
+  /* 字阶 —— 面板档位，上限 34px */
+  --fs-2xs: 11px;
+  --fs-xs: 12px;
+  --fs-sm: 13px;
+  --fs-md: 14px;
+  --fs-lg: 16px;
+  --fs-xl: 18px;
+  --fs-2xl: 22px;
+  --fs-3xl: 27px;
+  --fs-4xl: 34px;
+
+  /* 字体栈 —— 标题走 Charter 带头的衬线（中文回落到宋体），正文走系统黑体 */
+  --font-serif: Charter, 'Iowan Old Style', 'Songti SC', 'Noto Serif SC', Georgia, serif;
+  --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB',
+    'Microsoft YaHei', 'Noto Sans SC', sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, 'PingFang SC', 'Noto Sans SC',
+    monospace;
+
+  /* 行高 —— 中文比英文吃行高 */
+  --lh-tight: 1.22;
+  --lh-snug: 1.45;
+  --lh-normal: 1.62;
+  --lh-relaxed: 1.78;
+
+  /* 字距 —— 中文一律 0 */
+  --ls-tight: -0.02em;
+  --ls-snug: -0.01em;
+  --ls-normal: 0;
+  --ls-wide: 0.04em;
+  --ls-wider: 0.09em;
+
+  --fw-regular: 400;
+  --fw-medium: 500;
+  --fw-semi: 600;
+  --fw-bold: 700;
+
+  /* 间距 —— 4px 网格 */
+  --sp-0: 0;
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 20px;
+  --sp-6: 24px;
+  --sp-8: 32px;
+  --sp-10: 40px;
+  --sp-12: 48px;
+  --sp-16: 64px;
+
+  /* 圆角 —— 同页只用 3 档 */
+  --r-xs: 3px;
+  --r-sm: 5px;
+  --r-md: 8px;
+  --r-full: 9999px;
+
+  /* 控件尺寸 —— 触控最小 44 */
+  --ctl-sm: 32px;
+  --ctl-md: 40px;
+  --ctl-lg: 48px;
+  --tap-min: 44px;
+
+  /* 列表行高 —— 密度档位切换的就是它 */
+  --row-compact: 40px;
+  --row-default: 52px;
+  --row-relaxed: 60px;
+
+  /* 布局 */
+  --content-max: 760px;
+  --topbar-h: 56px;
+
+  /* 层级刻度 —— 禁止 9999 */
+  --z-base: 0;
+  --z-raised: 10;
+  --z-sticky: 100;
+  --z-dropdown: 200;
+  --z-overlay: 300;
+  --z-modal: 500;
+  --z-toast: 700;
+
+  /* 动效 —— 只做状态反馈 */
+  --dur-fast: 120ms;
+  --dur-base: 200ms;
+  --ease-out: cubic-bezier(0.2, 0, 0, 1);
+
+  /* 高程 —— 平级分块用间距/边框，只有浮起才给阴影 */
+  --e1: 0 1px 2px rgba(19, 16, 14, 0.05), 0 1px 1px rgba(19, 16, 14, 0.04);
+  --e2: 0 2px 4px -1px rgba(19, 16, 14, 0.06), 0 6px 14px -4px rgba(19, 16, 14, 0.08);
+  --e3: 0 6px 16px -4px rgba(19, 16, 14, 0.1), 0 18px 32px -8px rgba(19, 16, 14, 0.12);
+}
+
+/* ---------- 4. 全局基线 ---------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text-2);
+  font-family: var(--font-sans);
+  font-size: var(--fs-md);
+  line-height: var(--lh-normal);
+  letter-spacing: var(--ls-normal);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+/* 数字等宽 —— 排名、热度、时间必须，否则列不对齐 */
+.num,
+.tnum {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum' 1, 'zero' 1;
+}
+
+/* 焦点环不许被 outline:none 抹掉 */
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+  border-radius: var(--r-sm);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}

@@ -1,0 +1,151 @@
+{
+  "generatedAt": "2026-11-30T23:05:00.000+08:00",
+  "date": "2026-11-30",
+  "weekday": "周日",
+  "sections": [
+    {
+      "category": "news",
+      "label": "社会热点",
+      "items": [
+        {
+          "id": "zhihu:9a1b2c3d",
+          "title": "阿斯麦 CEO 提出对华出售老一代设备保代差延缓中国自研，这一逻辑站得住脚吗？",
+          "desc": "观察者网：富凯警告称，对芯片及其他技术实施出口管制，不应以彻底切断中国获取相关技术的渠道为目标。",
+          "url": "https://www.zhihu.com/question/2110045059974426625",
+          "board": "zhihu",
+          "boardName": "知乎热榜",
+          "rank": 1,
+          "hot": 1080000,
+          "hotText": "108万热度",
+          "timestamp": null,
+          "alsoOn": [
+            { "board": "ithome", "boardName": "IT之家", "rank": 4 }
+          ],
+          "score": 92.4
+        },
+        {
+          "id": "weibo:1a2b3c4d",
+          "title": "34 米人行横道绿灯仅 12 秒致残疾人过街身亡",
+          "desc": "一腿部残疾男子通过人行横道时不幸被撞身亡，行人过街时间是否合理值得认真审视。",
+          "url": "https://s.weibo.com/weibo?q=%E4%BA%BA%E8%A1%8C%E6%A8%AA%E9%81%93",
+          "board": "weibo",
+          "boardName": "微博热搜",
+          "rank": 3,
+          "hot": 778000,
+          "hotText": "77.8万",
+          "timestamp": null,
+          "alsoOn": [],
+          "score": 81.2
+        },
+        {
+          "id": "thepaper:5e6f7a8b",
+          "title": "国务院国资委要求央企对产能过剩低价竞争板块坚决合并精简",
+          "desc": "对业务重叠、产能过剩、低价竞争的板块，坚决合并精简。",
+          "url": "https://www.thepaper.cn/newsDetail_forward_1",
+          "board": "thepaper",
+          "boardName": "澎湃新闻",
+          "rank": 2,
+          "hot": null,
+          "hotText": null,
+          "timestamp": null,
+          "alsoOn": [
+            { "board": "toutiao", "boardName": "今日头条", "rank": 9 },
+            { "board": "qq-news", "boardName": "腾讯新闻", "rank": 11 }
+          ],
+          "score": 74.8
+        }
+      ]
+    },
+    {
+      "category": "tech",
+      "label": "科技开发",
+      "items": [
+        {
+          "id": "github:2b3c4d5e",
+          "title": "anthropics/claude-code — 终端里的 agentic coding 工具",
+          "desc": "TypeScript · 3.2k stars today",
+          "url": "https://github.com/anthropics/claude-code",
+          "board": "github",
+          "boardName": "GitHub 趋势",
+          "rank": 1,
+          "hot": 3200,
+          "hotText": "+3,200 stars",
+          "timestamp": null,
+          "alsoOn": [],
+          "score": 88.1
+        },
+        {
+          "id": "ithome:3c4d5e6f",
+          "title": "iPhone Duo 内屏爆裂事件持续发酵，苹果暂未回应召回",
+          "desc": "韩国主播直播展开手机时内屏当场碎裂，铰链批次成为关注焦点。",
+          "url": "https://www.ithome.com/0/1/034.htm",
+          "board": "ithome",
+          "boardName": "IT之家",
+          "rank": 2,
+          "hot": 471000,
+          "hotText": "47.1万",
+          "timestamp": null,
+          "alsoOn": [
+            { "board": "zhihu", "boardName": "知乎热榜", "rank": 7 }
+          ],
+          "score": 79.5
+        }
+      ]
+    },
+    {
+      "category": "finance",
+      "label": "财经行业",
+      "items": [
+        {
+          "id": "36kr:4d5e6f7a",
+          "title": "DeepSeek 成了知乎的答案",
+          "desc": "放弃执念，成为 DeepSeek「概念股」。",
+          "url": "https://36kr.com/p/4090360491244169",
+          "board": "36kr",
+          "boardName": "36氪",
+          "rank": 1,
+          "hot": 416000,
+          "hotText": "41.6万",
+          "timestamp": null,
+          "alsoOn": [],
+          "score": 70.3
+        }
+      ]
+    },
+    {
+      "category": "sports",
+      "label": "体育游戏",
+      "items": [
+        {
+          "id": "hupu:5e6f7a8b",
+          "title": "男篮世预赛中国加时 100-101 不敌黎巴嫩",
+          "desc": "李弘权 30 分，周琦 21+15，末节被追平后加时惜败。",
+          "url": "https://bbs.hupu.com/1.html",
+          "board": "hupu",
+          "boardName": "虎扑",
+          "rank": 2,
+          "hot": null,
+          "hotText": null,
+          "timestamp": null,
+          "alsoOn": [
+            { "board": "zhihu", "boardName": "知乎热榜", "rank": 18 }
+          ],
+          "score": 66.0
+        }
+      ]
+    }
+  ],
+  "stats": {
+    "fetched": 118,
+    "blocked": 34,
+    "deduped": 21,
+    "kept": 30,
+    "boards": 18,
+    "failedBoards": [],
+    "blockedSamples": [
+      { "title": "霍启山晒与娜然合影官宣恋情，有哪些想说的？", "boardName": "知乎热榜", "group": "明星八卦 & 综艺" },
+      { "title": "你是从什么时候开始卸载抖音的？", "boardName": "知乎热榜", "group": "短视频 / 网红热点" },
+      { "title": "震惊！这三个信号说明行业要变天了", "boardName": "今日头条", "group": "标题党 & 营销号" }
+    ]
+  }
+}
