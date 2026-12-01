@@ -75,74 +75,61 @@ function renderMeta(item) {
   const meta = parts.join('<span class="sep">·</span>')
 
   const also = Array.isArray(item.alsoOn) ? item.alsoOn.filter(Boolean) : []
-  if (!also.length) return `<div class="meta">${meta}</div>`
+  if (!also.length) return `<span class="meta">${meta}</span>`
 
   // 悬停提示里列出全部同题来源，标签本身只显示「另有 N 家」
   const tip = also.map((a) => `${a.boardName ?? a.board} ${rankText(a.rank)}`.trim()).join(' · ')
   const label = also.length === 1 ? '另有 1 家' : `另有 ${also.length} 家`
   const lead = meta ? `${meta}<span class="sep">·</span>` : ''
-  return `<div class="meta">${lead}<span class="also" tabindex="0" title="${esc(
+  return `<span class="meta">${lead}<span class="also" tabindex="0" title="${esc(
     tip,
-  )}">${esc(label)}</span></div>`
+  )}">${esc(label)}</span></span>`
 }
 
-function renderItem(item, index, state) {
+function renderItem(item, index) {
   const no = String(index + 1).padStart(2, '0')
   const desc = String(item.desc ?? '').trim()
-  const cardIndex = state.cards.length
-  state.cards.push({
-    title: item.title,
-    desc,
-    url: item.url,
-    boardName: item.boardName ?? '',
-    lang: item.lang === 'en' ? 'en' : 'zh',
-    rank: item.rank ?? null,
-    hotText: item.hotText ?? null,
-    alsoOn: Array.isArray(item.alsoOn) ? item.alsoOn : [],
-  })
   return `      <li class="item">
-        <span class="no" aria-hidden="true">${no}</span>
-        <div class="item-body">
-          <h3 class="t"><button class="tlink" type="button" data-card="${cardIndex}" aria-haspopup="dialog">${esc(
-            item.title,
-          )}</button><a class="go" href="${esc(
-            item.url,
-          )}" target="_blank" rel="noopener noreferrer" title="去原站看全文" aria-label="去原站看全文">↗</a></h3>${desc ? `\n          <p class="d">${esc(desc)}</p>` : ''}
-          ${renderMeta(item)}
-        </div>
+        <a class="it" href="${esc(item.url)}" target="_blank" rel="noopener noreferrer">
+          <span class="no" aria-hidden="true">${no}</span>
+          <span class="item-body">
+            <span class="t">${esc(item.title)}</span>${desc ? `\n            <span class="d">${esc(desc)}</span>` : ''}
+            ${renderMeta(item)}
+          </span>
+          <span class="go" aria-hidden="true">↗</span>
+        </a>
       </li>`
 }
 
-function renderSection(section, index, state) {
+function renderSection(section, index, total) {
   const items = Array.isArray(section.items) ? section.items : []
   if (!items.length) return ''
   const no = SECTION_NO[index] ?? String(index + 1).padStart(2, '0')
-  return `  <section class="sec" id="sec-${esc(section.category)}" aria-labelledby="sec-${esc(
-    section.category,
-  )}-h">
-    <div class="sec-head">
-      <span class="sec-no">${no}</span>
-      <h2 id="sec-${esc(section.category)}-h">${esc(section.label)}</h2>
-      <span class="sec-count">${items.length} 条</span>
-    </div>
-    <ol class="list">
-${items.map((item, i) => renderItem(item, i, state)).join('\n')}
-    </ol>
-  </section>`
+  return `    <section class="pane" id="sec-${esc(section.category)}" data-i="${index}" aria-label="${esc(
+    section.label,
+  )}">
+      <div class="pane-inner">
+        <ol class="list">
+${items.map((item, i) => renderItem(item, i)).join('\n')}
+        </ol>
+        <p class="pane-end">${index + 1} / ${total} · 左右滑动切换分类</p>
+      </div>
+    </section>`
 }
 
-/** 分类导航：手机上横向滚动，点击跳到对应分区 */
+/** 顶部分类条：点击或左右滑动切换，一次只显示一类 */
 function renderNav(sections) {
   if (!sections.length) return ''
   const links = sections
     .map((section, index) => {
-      const no = SECTION_NO[index] ?? String(index + 1).padStart(2, '0')
-      return `<a href="#sec-${esc(section.category)}"><span class="n">${no}</span>${esc(
+      return `<a class="tab${index === 0 ? ' is-on' : ''}" href="#sec-${esc(section.category)}" data-i="${index}">${esc(
         section.label,
-      )}<span class="num">${section.items.length}</span></a>`
+      )}<span class="tc">${section.items.length}</span></a>`
     })
-    .join('\n    ')
-  return `<nav class="nav" aria-label="分类导航">\n    ${links}\n  </nav>`
+    .join('\n      ')
+  return `<nav class="tabs" id="tabs" aria-label="分类">
+      ${links}
+    </nav>`
 }
 
 function renderFooter(digest, config) {
@@ -192,71 +179,22 @@ ${samples
   </details>`
     : ''
 
-  return `<footer class="foot">
+  return `<dialog class="sheet" id="stats-sheet" aria-label="本期统计">
+  <div class="sheet-inner">
+    <div class="sheet-top">
+      <span class="sheet-kicker">本期统计</span>
+      <button class="sheet-close" type="button" data-close aria-label="关闭">×</button>
+    </div>
+    <div class="sheet-body">
 ${details}
   <div class="colophon">
     <span>${generated ? `${esc(generated)} 生成` : '生成完毕'}</span>
     <span>${num(stats.boards)} 个榜单 · ${failLine}</span>
     <a href="/settings">配置</a>
   </div>
-</footer>`
-}
-
-/* ── 站内速读抽屉 ─────────────────────────────────────── */
-function renderReader(cards) {
-  const payload = JSON.stringify(cards).replace(/</g, '\\u003c')
-
-  return `<script type="application/json" id="brief-cards">${payload}</script>
-<dialog class="reader" id="reader" aria-label="速读">
-  <div class="reader-inner">
-    <div class="reader-top">
-      <span class="reader-kicker">速读 · <span id="r-src"></span></span>
-      <button class="reader-close" type="button" data-close aria-label="关闭">×</button>
-    </div>
-    <h2 class="reader-title" id="r-title"></h2>
-    <p class="reader-desc" id="r-desc"></p>
-    <p class="reader-meta" id="r-meta"></p>
-    <div class="reader-also" id="r-also"></div>
-    <div class="reader-actions">
-      <a class="reader-go" id="r-go" href="#" target="_blank" rel="noopener noreferrer">去原站看全文 ↗</a>
-      <span class="reader-hint">这里只放采集到的摘要，不转载原文</span>
     </div>
   </div>
-</dialog>
-<script>
-(function () {
-  var cards = JSON.parse(document.getElementById('brief-cards').textContent || '[]')
-  var dlg = document.getElementById('reader')
-  function put(id, text) { document.getElementById(id).textContent = text || '' }
-  document.addEventListener('click', function (e) {
-    var trigger = e.target.closest('[data-card]')
-    if (trigger) {
-      var c = cards[Number(trigger.getAttribute('data-card'))]
-      if (!c) return
-      put('r-src', c.boardName || '热榜')
-      put('r-title', c.title)
-      put('r-desc', c.desc || '这条榜单没有附带摘要，点「去原站看全文」查看原文。')
-      var meta = [c.rank ? '第 ' + c.rank + ' 位' : '', c.hotText || ''].filter(Boolean).join(' · ')
-      put('r-meta', meta)
-      var also = document.getElementById('r-also')
-      also.textContent = ''
-      ;(c.alsoOn || []).forEach(function (a) {
-        var tag = document.createElement('span')
-        tag.className = 'reader-tag'
-        tag.textContent = (a.boardName || a.board || '') + (a.rank ? ' 第 ' + a.rank + ' 位' : '')
-        also.appendChild(tag)
-      })
-      document.getElementById('r-go').href = c.url
-      dlg.showModal()
-      return
-    }
-    if (e.target.closest('[data-close]') || e.target === dlg) dlg.close()
-  })
-  document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape' && dlg.open) dlg.close()
-  })
-})()
-</script>`
+</dialog>`
 }
 
 /* ── 主入口 ───────────────────────────────────────────── */
@@ -278,21 +216,27 @@ export function render(digest, config = {}) {
     </span>${updated ? `\n    <span class="upt">${esc(updated)} 更新</span>` : ''}
   </div>`
 
-  const header = `<header class="masthead">
-  ${kicker}
-  <h1>${esc(title)}</h1>${subtitle ? `\n  <p class="sub">${esc(subtitle)}</p>` : ''}
-  ${renderStats(stats)}
-</header>`
-
-  const state = { cards: [] }
-  const body = sections.length
-    ? sections.map((section, i) => renderSection(section, i, state)).join('\n\n')
-    : `  <section class="sec"><div class="sec-head"><span class="sec-no">—</span><h2>今天没有条目</h2></div></section>`
-
   const nav = renderNav(sections)
-  const html = [header, nav, body, renderFooter(digest, cfg), renderReader(state.cards)]
-    .filter(Boolean)
-    .join('\n\n')
+  const bar = `  <header class="bar">
+    <div class="bar-row">
+      <span class="bar-date">${esc(digest.date ?? '')} ${esc(digest.weekday ?? '')}</span>${updated ? `<span class="bar-upd">${esc(updated)} 更新</span>` : ''}
+      <button class="bar-btn" type="button" id="open-stats">统计</button>
+    </div>
+    ${nav}
+  </header>`
+
+  const panes = sections.length
+    ? sections.map((section, i) => renderSection(section, i, sections.length)).join('\n\n')
+    : '    <section class="pane"><div class="pane-inner"><p class="pane-end">今天没有条目</p></div></section>'
+
+  const html = `<div class="app">
+${bar}
+  <div class="pager" id="pager">
+${panes}
+  </div>
+</div>
+
+${renderFooter(digest, cfg)}`
 
   return TEMPLATE.replace('{{TOKENS}}', TOKENS)
     .replace('{{TITLE}}', esc(`${title} · ${digest.date ?? ''}`))

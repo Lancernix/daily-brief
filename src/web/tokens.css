@@ -125,6 +125,128 @@
   --bg-tert: var(--bg-muted);
 }
 
+/* ---------- 2b. 配色主题（palette） ----------
+ * 两套都带浅深，切换靠 <html data-palette="paper|cool" data-theme="light|dark">。
+ * 之所以不把 palette 也做进原始色阶，是因为两套的中性色不是同一个色相家族：
+ * paper 是暖纸（hue≈40），cool 是冷白（hue≈220），硬套一套色阶会互相发灰。
+ * 这里直接给语义变量赋值，色阶仍留给组件内部用（图表、状态色等）。
+ */
+[data-palette='paper'][data-theme='light'] {
+  color-scheme: light;
+  --bg: #f6f3ea;
+  --bg-subtle: #efeade;
+  --bg-muted: #e8e2d3;
+  --surface: #fdfbf4;
+  --surface-hover: #f2eee2;
+  --surface-active: #eae4d6;
+  --bg-card: var(--surface);
+  --bg-tert: var(--bg-muted);
+
+  --text-1: #22201a;
+  --text-2: #4f4a3e;
+  --text-3: #7d776a;
+  --text-4: #a9a294;
+  --text-on-brand: #f6f3ea;
+
+  --border: rgba(34, 32, 26, 0.10);
+  --border-strong: rgba(34, 32, 26, 0.18);
+  --border-subtle: rgba(34, 32, 26, 0.06);
+
+  --brand: #41654f;
+  --brand-hover: #34513f;
+  --brand-subtle: #e6eee7;
+  --brand-border: #c3d5c8;
+  --brand-fg: #2f4c3b;
+  --ring: #41654f;
+}
+
+[data-palette='paper'][data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #12140f;
+  --bg-subtle: #171a14;
+  --bg-muted: #1f231b;
+  --surface: #1a1d17;
+  --surface-hover: #23271e;
+  --surface-active: #2b3025;
+  --bg-card: var(--surface);
+  --bg-tert: var(--bg-muted);
+
+  --text-1: #eae6d9;
+  --text-2: #c0bbab;
+  --text-3: #918b7d;
+  --text-4: #6d685c;
+  --text-on-brand: #10140f;
+
+  --border: rgba(234, 230, 217, 0.10);
+  --border-strong: rgba(234, 230, 217, 0.18);
+  --border-subtle: rgba(234, 230, 217, 0.05);
+
+  --brand: #82b096;
+  --brand-hover: #9cc4ac;
+  --brand-subtle: #1c2a21;
+  --brand-border: #2f4536;
+  --brand-fg: #9cc4ac;
+  --ring: #82b096;
+}
+
+[data-palette='cool'][data-theme='light'] {
+  color-scheme: light;
+  --bg: #f5f6f8;
+  --bg-subtle: #eef0f4;
+  --bg-muted: #e6e9ef;
+  --surface: #ffffff;
+  --surface-hover: #f2f4f8;
+  --surface-active: #e9edf3;
+  --bg-card: var(--surface);
+  --bg-tert: var(--bg-muted);
+
+  --text-1: #15171c;
+  --text-2: #464e5c;
+  --text-3: #767e8d;
+  --text-4: #a3aab7;
+  --text-on-brand: #ffffff;
+
+  --border: rgba(21, 23, 28, 0.10);
+  --border-strong: rgba(21, 23, 28, 0.18);
+  --border-subtle: rgba(21, 23, 28, 0.055);
+
+  --brand: #33507a;
+  --brand-hover: #27406a;
+  --brand-subtle: #e7edf6;
+  --brand-border: #c3d2e6;
+  --brand-fg: #2a4468;
+  --ring: #33507a;
+}
+
+[data-palette='cool'][data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #0f1116;
+  --bg-subtle: #14171d;
+  --bg-muted: #1c2028;
+  --surface: #181b21;
+  --surface-hover: #20242c;
+  --surface-active: #272c35;
+  --bg-card: var(--surface);
+  --bg-tert: var(--bg-muted);
+
+  --text-1: #e7eaf0;
+  --text-2: #b4bbc8;
+  --text-3: #868e9d;
+  --text-4: #666e7c;
+  --text-on-brand: #0d1016;
+
+  --border: rgba(231, 234, 240, 0.10);
+  --border-strong: rgba(231, 234, 240, 0.18);
+  --border-subtle: rgba(231, 234, 240, 0.05);
+
+  --brand: #8aa6cc;
+  --brand-hover: #a6bcd9;
+  --brand-subtle: #182231;
+  --brand-border: #2b3a50;
+  --brand-fg: #a6bcd9;
+  --ring: #8aa6cc;
+}
+
 /* ---------- 3. 非色彩令牌 ---------- */
 :root {
   /* 字阶 —— 面板档位，上限 34px */

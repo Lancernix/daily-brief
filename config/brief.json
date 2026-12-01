@@ -12,8 +12,8 @@
     "keepArchiveDays": 30
   },
   "caps": {
-    "total": 33,
-    "perBoard": 8,
+    "total": 70,
+    "perBoard": 12,
     "minPerBoard": 1,
     "maxAgeHours": 48
   },
@@ -21,43 +21,43 @@
     {
       "key": "politics",
       "label": "时政要闻",
-      "quota": 6,
+      "quota": 10,
       "enabled": true
     },
     {
       "key": "society",
       "label": "社会热点",
-      "quota": 8,
+      "quota": 10,
       "enabled": true
     },
     {
       "key": "business",
       "label": "财经商业",
-      "quota": 5,
+      "quota": 10,
       "enabled": true
     },
     {
       "key": "tech",
       "label": "科技开发",
-      "quota": 6,
+      "quota": 10,
       "enabled": true
     },
     {
       "key": "sports",
       "label": "体育",
-      "quota": 2,
+      "quota": 10,
       "enabled": true
     },
     {
       "key": "esports",
       "label": "游戏",
-      "quota": 4,
+      "quota": 10,
       "enabled": true
     },
     {
       "key": "entertainment",
       "label": "情感八卦",
-      "quota": 2,
+      "quota": 10,
       "enabled": true
     }
   ],
@@ -66,7 +66,7 @@
       "key": "thepaper-politics",
       "name": "澎湃新闻",
       "category": "politics",
-      "limit": 6,
+      "limit": 12,
       "enabled": true,
       "lang": "zh",
       "$reason": "改成按栏目切片：原路由返回整份热榜（含社会条目），会和澎湃社会重复"
@@ -84,7 +84,7 @@
       "key": "bbc-cn",
       "name": "BBC 中文",
       "category": "politics",
-      "limit": 6,
+      "limit": 12,
       "enabled": true,
       "$note": "代理，繁体",
       "lang": "zh"
@@ -129,7 +129,7 @@
       "key": "thepaper-society",
       "name": "澎湃社会",
       "category": "society",
-      "limit": 8,
+      "limit": 12,
       "enabled": true,
       "lang": "zh"
     },
@@ -137,7 +137,7 @@
       "key": "zhihu",
       "name": "知乎热榜",
       "category": "society",
-      "limit": 8,
+      "limit": 12,
       "enabled": true,
       "lang": "zh"
     },
@@ -163,7 +163,7 @@
       "key": "36kr",
       "name": "36氪",
       "category": "business",
-      "limit": 6,
+      "limit": 14,
       "enabled": true,
       "lang": "zh"
     },
@@ -180,7 +180,7 @@
       "key": "ft-cn",
       "name": "FT 中文网",
       "category": "business",
-      "limit": 6,
+      "limit": 10,
       "enabled": false,
       "$note": "代理，简体",
       "lang": "zh",
@@ -208,7 +208,7 @@
       "key": "geekpark",
       "name": "极客公园",
       "category": "tech",
-      "limit": 8,
+      "limit": 10,
       "enabled": true,
       "lang": "zh"
     },
@@ -216,7 +216,7 @@
       "key": "ithome",
       "name": "IT之家",
       "category": "tech",
-      "limit": 8,
+      "limit": 12,
       "enabled": true,
       "lang": "zh"
     },
@@ -224,7 +224,7 @@
       "key": "sspai",
       "name": "少数派",
       "category": "tech",
-      "limit": 5,
+      "limit": 10,
       "enabled": false,
       "lang": "zh",
       "$reason": "全是小众软件/效率工具推荐，用户不看"
@@ -233,7 +233,7 @@
       "key": "github",
       "name": "GitHub 趋势",
       "category": "tech",
-      "limit": 6,
+      "limit": 10,
       "enabled": true,
       "lang": "en"
     },
@@ -241,7 +241,7 @@
       "key": "juejin",
       "name": "稀土掘金",
       "category": "tech",
-      "limit": 6,
+      "limit": 10,
       "enabled": true,
       "lang": "zh"
     },
@@ -284,7 +284,7 @@
       "key": "hupu-nba",
       "name": "虎扑篮球",
       "category": "sports",
-      "limit": 6,
+      "limit": 12,
       "enabled": true,
       "lang": "zh"
     },
@@ -292,7 +292,7 @@
       "key": "hupu-love",
       "name": "虎扑恋爱区",
       "category": "entertainment",
-      "limit": 6,
+      "limit": 14,
       "enabled": true,
       "lang": "zh"
     },
@@ -318,7 +318,7 @@
       "key": "hupu-genshin",
       "name": "虎扑原神",
       "category": "esports",
-      "limit": 10,
+      "limit": 12,
       "enabled": true,
       "lang": "zh"
     },
