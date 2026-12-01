@@ -18,8 +18,13 @@ const config = readJson('config/brief.json')
 const sample = readJson('fixtures/sample.json')
 const expectedShape = readJson('fixtures/expected-shape.json')
 
-const LABELS = { news: '社会热点', tech: '科技开发', finance: '财经行业', sports: '体育游戏' }
-const ORDER = ['news', 'tech', 'finance', 'sports']
+// 分类现在由 config.categories 决定；fixtures 里还是 v1 的 news/tech/finance/sports，
+// 两套都认，免得为了改校验去重造样例。
+const LEGACY_LABELS = { news: '社会热点', tech: '科技开发', finance: '财经行业', sports: '体育游戏' }
+const CONF = (Array.isArray(config.categories) ? config.categories : []).filter((c) => c.enabled !== false)
+const LABELS = { ...LEGACY_LABELS, ...Object.fromEntries(CONF.map((c) => [c.key, c.label])) }
+const ORDER = [...new Set([...CONF.map((c) => c.key), ...Object.keys(LEGACY_LABELS)])]
+const QUOTA = Object.fromEntries(CONF.map((c) => [c.key, Number(c.quota ?? 0)]))
 const errors = []
 
 const fail = (path, message) => errors.push(`${path}: ${message}`)
@@ -89,10 +94,11 @@ function validate(digest) {
         fail(`${ip}.score`, '应为有限数字')
       }
       // 字段集合必须与 SCHEMA 一致（不允许多余/缺失）
+      if (item.lang !== 'zh' && item.lang !== 'en') fail(`${ip}.lang`, '应为 zh 或 en')
       const keys = Object.keys(item).sort().join(',')
       const allowed = [
         'alsoOn', 'board', 'boardName', 'desc', 'hot', 'hotText',
-        'id', 'rank', 'score', 'timestamp', 'title', 'url',
+        'id', 'lang', 'rank', 'score', 'timestamp', 'title', 'url',
       ].join(',')
       if (keys !== allowed) fail(`${ip}`, `字段集合不符：${keys}`)
     })
@@ -104,8 +110,8 @@ function validate(digest) {
         break
       }
     }
-    const quota = config.categoryQuota[section.category]
-    if (section.items.length > quota) fail(`${at}.items`, `超过配额 ${quota}`)
+    const quota = QUOTA[section.category]
+    if (quota != null && section.items.length > quota) fail(`${at}.items`, `超过配额 ${quota}`)
   })
 
   const expectedOrder = ORDER.filter((c) => seenCategories.includes(c))
@@ -195,6 +201,31 @@ try {
 } catch (err) {
   console.error('崩溃：', err)
   errors.push(`expected-shape 输入崩溃: ${err.message}`)
+}
+
+// ---- 2.5 时效过滤 ----
+console.log('\n== 时效过滤（dropStale）==')
+try {
+  const now = Date.parse('2026-12-01T20:00:00+08:00')
+  const mk = (title, hours) => ({
+    title,
+    url: `https://example.com/${encodeURIComponent(title)}`,
+    board: 'demo',
+    boardName: '演示',
+    category: 'society',
+    timestamp: hours == null ? null : now - hours * 3_600_000,
+  })
+  const input = [mk('两小时前', 2), mk('一百小时前', 100), mk('没有时间', null)]
+  const digest2 = runPipeline([{ board: { key: 'demo', name: '演示', category: 'society' }, items: input }], config, { now })
+  const titles = digest2.sections.flatMap((x) => x.items.map((i) => i.title))
+  if (digest2.stats.stale !== 1) errors.push(`时效过滤: stale 应为 1，实际 ${digest2.stats.stale}`)
+  if (!titles.includes('两小时前')) errors.push('时效过滤: 新鲜条目被误杀')
+  if (titles.includes('一百小时前')) errors.push('时效过滤: 过期条目没被丢掉')
+  if (!titles.includes('没有时间')) errors.push('时效过滤: 无时间戳的条目应当保留')
+  console.log(`stale=${digest2.stats.stale} 留下=${titles.join('、') || '（无）'}`)
+} catch (err) {
+  console.error('时效过滤用例崩溃：', err)
+  errors.push(`时效过滤用例崩溃: ${err.message}`)
 }
 
 // ---- 3. 结果 ----

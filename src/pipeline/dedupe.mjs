@@ -92,7 +92,14 @@ export function dedupeItems(items, config) {
 
   for (const item of ordered) {
     const grams = toBigrams(normalizeTitle(item.title))
-    const target = kept.find((candidate) => jaccard(gramsOf.get(candidate), grams) >= threshold)
+    const lang = item.lang === 'en' ? 'en' : 'zh'
+    // 只跟同语言的条目比：中英标题的字符二元组本来就零重叠，硬比只会白跑；
+    // 真正的跨语言合并要翻译，不在这一层做。
+    const target = kept.find(
+      (candidate) =>
+        (candidate.lang === 'en' ? 'en' : 'zh') === lang &&
+        jaccard(gramsOf.get(candidate), grams) >= threshold,
+    )
 
     if (!target) {
       const copy = { ...item, alsoOn: [] }

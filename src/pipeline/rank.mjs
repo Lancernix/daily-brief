@@ -55,6 +55,7 @@ function toDigestItem(item, score) {
     url: item.url,
     board: item.board,
     boardName: item.boardName,
+    lang: item.lang === 'en' ? 'en' : 'zh',
     rank: item.rank,
     hot: item.hot ?? null,
     hotText: item.hotText ?? null,

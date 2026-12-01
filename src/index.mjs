@@ -17,8 +17,11 @@ try {
     console.log('')
     console.log(`📰 每日速递 ${digest.date} ${digest.weekday}`)
     console.log(
-      `   ${stats.boards} 个榜单 → 抓取 ${stats.fetched} → 屏蔽 ${stats.blocked} → 合并 ${stats.deduped} → 留下 ${stats.kept}`,
+      `   ${stats.boards} 个榜单 → 抓取 ${stats.fetched}${stats.stale > 0 ? ` → 过期 ${stats.stale}` : ''} → 屏蔽 ${stats.blocked} → 合并 ${stats.deduped} → 留下 ${stats.kept}`,
     )
+    if (stats.stale > 0 && Array.isArray(stats.staleBoards) && stats.staleBoards.length) {
+      console.log(`   ⚠ 供旧闻：${stats.staleBoards.join('、')}（超过 ${stats.maxAgeHours ?? 48} 小时的已丢弃）`)
+    }
     for (const section of digest.sections) {
       const boards = new Map()
       for (const item of section.items) {

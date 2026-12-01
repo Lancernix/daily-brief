@@ -6,6 +6,7 @@
  *   board:     string   榜单 key，如 'zhihu'
  *   boardName: string   榜单中文名，如 '知乎热榜'
  *   category:  string   'news' | 'tech' | 'finance' | 'sports'
+ *   lang:      string   'zh' | 'en'，由源声明（不猜）：中文源参与事件聚合，英文源单独成段
  *   rank:      number   在该榜单中的原始排名（从 1 开始）
  *   title:     string   标题，已 trim、去多余空白
  *   desc?:     string   摘要（可为空字符串）
@@ -54,6 +55,7 @@ export function normalizeItem(raw, board, index) {
     board: board.key,
     boardName: board.name,
     category: board.category,
+    lang: board.lang === 'en' ? 'en' : 'zh',
     rank: index + 1,
     title,
     desc: clean(raw.desc ?? raw.description ?? raw.summary ?? ''),

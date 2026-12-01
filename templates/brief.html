@@ -170,6 +170,9 @@ h1{
   flex:1 1 auto;min-width:0;padding:0;
   border:0;background:none;text-align:left;
   font:inherit;color:var(--ink);cursor:pointer;
+  /* 最多两行：论坛源的标题是口语长句（恋爱区能写四十多字），不夹一下会把整条撑成五行。
+     全文在点开的阅读卡里，标题上也留着 title 属性，不影响看全。 */
+  display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;
   transition:color var(--dur-fast) var(--ease-out);
 }
 .tlink:hover{color:var(--accent-deep)}
@@ -195,6 +198,12 @@ h1{
 }
 .meta .src{color:var(--ink-3)}
 .meta .sep{color:var(--n300)}
+/* 英文源（GitHub 趋势）单独标一下：这些条目不参与中文事件聚合 */
+.meta .lang{
+  padding:0 4px;border-radius:var(--r-xs);
+  border:1px solid var(--n300);
+  font-size:9px;letter-spacing:.08em;color:var(--ink-4);
+}
 
 .also{
   display:inline-flex;align-items:center;

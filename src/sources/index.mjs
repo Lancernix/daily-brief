@@ -10,7 +10,8 @@
  *   RawItem 只需含 title + url，其余字段可选（见 src/lib/contract.mjs）。
  */
 
-import { existsSync } from 'node:fs'
+import { existsSync, mkdirSync, openSync } from 'node:fs'
+import { spawn } from 'node:child_process'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { dirname, join } from 'node:path'
 import { normalizeItem } from '../lib/contract.mjs'
@@ -41,15 +42,58 @@ async function pickPort(start) {
   throw new Error(`端口 ${start}-${start + 7} 全被占用，无法启动内置采集服务`)
 }
 
-/** 启动内置 API 服务（同进程内），重复调用无副作用 */
+/**
+ * 启动内置 API 服务（同进程内），重复调用无副作用。
+ *
+ * 实际的服务跑在一个子进程里（src/sources/hot-api-server.mjs）：这个库会试连 Redis、
+ * 把几十条 INFO/ERROR 打到 stdout，混在构建输出里根本看不出哪行是真问题。隔离之后
+ * 它的输出进 logs/hot-api.log，主进程只留自己的构建汇总（见 build.mjs）。
+ */
 export async function ensureApi(port = DEFAULT_PORT) {
   if (serverStarted) return boundPort
   const target = await pickPort(port)
-  const { default: serveHotApi } = await import('dailyhot-api')
-  await serveHotApi(target)
+  const script = join(here, 'hot-api-server.mjs')
+
+  const logFile = openLogFile()
+  const child = spawn(process.execPath, [script, String(target)], {
+    stdio: ['ignore', logFile ?? 'ignore', logFile ?? 'ignore', 'ipc'],
+  })
+  // 父进程无论怎么退，子进程都跟着走：IPC 断开时它自己 exit，这里再兜一层
+  process.once('exit', () => child.kill())
+  child.once('error', () => {})
+  // 子进程不该把父进程钉在事件循环里——不然一次 CLI 跑完还得手动 process.exit
+  child.unref()
+
+  await waitReady(target)
   serverStarted = true
   boundPort = target
   return target
+}
+
+/** 子进程日志：logs/hot-api.log。开不了就丢了，不影响采集。 */
+function openLogFile() {
+  try {
+    const dir = join(here, '../../logs')
+    mkdirSync(dir, { recursive: true })
+    return openSync(join(dir, 'hot-api.log'), 'a')
+  } catch {
+    return null
+  }
+}
+
+/** 等子进程把 HTTP 端口挂起来。它要 import 整个库，通常一两秒。 */
+async function waitReady(port, timeoutMs = 20_000) {
+  const deadline = Date.now() + timeoutMs
+  while (Date.now() < deadline) {
+    try {
+      const res = await fetch(`http://127.0.0.1:${port}/all`, { signal: AbortSignal.timeout(1000) })
+      if (res.ok) return
+    } catch {
+      // 还没起来，等一下再看
+    }
+    await new Promise((r) => setTimeout(r, 200))
+  }
+  throw new Error(`内置采集服务 ${timeoutMs}ms 内没起来（端口 ${port}）`)
 }
 
 async function fetchFromApi(key, port) {
@@ -85,6 +129,23 @@ async function fetchFromCustom(key) {
 }
 
 /**
+ * 抓一次失败就再试一次：上游偶尔 500/超时（少数派这种带缓存的接口尤其明显），
+ * 一次抖动不该让整个分类少一个源。
+ */
+async function withRetry(fn, times = 2, gapMs = 700) {
+  let last
+  for (let i = 0; i < times; i += 1) {
+    try {
+      return await fn()
+    } catch (err) {
+      last = err
+      if (i < times - 1) await new Promise((r) => setTimeout(r, gapMs))
+    }
+  }
+  throw last
+}
+
+/**
  * @param {Array<{key:string,name:string,category:string,limit:number,enabled:boolean}>} boards
  * @param {{port?:number}} [opts]
  */
@@ -94,9 +155,11 @@ export async function collectAll(boards, opts = {}) {
 
   const results = await Promise.allSettled(
     enabled.map(async (board) => {
-      const raw = (await hasCustom(board.key))
-        ? await fetchFromCustom(board.key)
-        : await fetchFromApi(board.key, port)
+      const raw = await withRetry(async () =>
+        (await hasCustom(board.key))
+          ? await fetchFromCustom(board.key)
+          : await fetchFromApi(board.key, port),
+      )
 
       const items = raw
         .map((r, i) => normalizeItem(r, board, i))

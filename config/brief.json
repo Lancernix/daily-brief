@@ -12,9 +12,10 @@
     "keepArchiveDays": 30
   },
   "caps": {
-    "total": 30,
+    "total": 33,
     "perBoard": 8,
-    "minPerBoard": 1
+    "minPerBoard": 1,
+    "maxAgeHours": 48
   },
   "categories": [
     {
@@ -38,7 +39,7 @@
     {
       "key": "tech",
       "label": "科技开发",
-      "quota": 7,
+      "quota": 6,
       "enabled": true
     },
     {
@@ -49,31 +50,35 @@
     },
     {
       "key": "esports",
-      "label": "电竞游戏",
-      "quota": 2,
+      "label": "游戏",
+      "quota": 4,
       "enabled": true
     },
     {
       "key": "entertainment",
-      "label": "娱乐",
-      "quota": 0,
-      "enabled": false
+      "label": "情感八卦",
+      "quota": 2,
+      "enabled": true
     }
   ],
   "boards": [
     {
-      "key": "thepaper",
+      "key": "thepaper-politics",
       "name": "澎湃新闻",
       "category": "politics",
       "limit": 6,
-      "enabled": true
+      "enabled": true,
+      "lang": "zh",
+      "$reason": "改成按栏目切片：原路由返回整份热榜（含社会条目），会和澎湃社会重复"
     },
     {
       "key": "qq-news",
       "name": "腾讯新闻",
       "category": "politics",
       "limit": 6,
-      "enabled": true
+      "enabled": false,
+      "lang": "zh",
+      "$reason": "同上，且正文只吐 77 字"
     },
     {
       "key": "bbc-cn",
@@ -81,174 +86,266 @@
       "category": "politics",
       "limit": 6,
       "enabled": true,
-      "$note": "代理，繁体"
+      "$note": "代理，繁体",
+      "lang": "zh"
     },
     {
       "key": "bbc-world",
       "name": "BBC World",
       "category": "politics",
       "limit": 5,
-      "enabled": true,
-      "$note": "代理，英文"
+      "enabled": false,
+      "$note": "代理，英文",
+      "lang": "zh"
     },
     {
       "key": "aljazeera",
       "name": "半岛电视台",
       "category": "politics",
       "limit": 5,
-      "enabled": true,
-      "$note": "代理，英文"
+      "enabled": false,
+      "$note": "代理，英文",
+      "lang": "zh"
     },
     {
       "key": "toutiao",
       "name": "今日头条",
+      "category": "news",
+      "limit": 10,
+      "enabled": false,
+      "lang": "zh",
+      "$reason": "搬运稿，抓不到正文；社会热点改用澎湃社会栏目分流（头条的时政条目会跟时政分类重复）"
+    },
+    {
+      "key": "netease-news",
+      "name": "网易新闻",
       "category": "politics",
       "limit": 6,
-      "enabled": true
+      "enabled": false,
+      "lang": "zh",
+      "$reason": "综合热点榜，不是时政源：今天时政位放的是曼联选总监、东契奇被球迷推搡；跟百度热搜同质"
+    },
+    {
+      "key": "thepaper-society",
+      "name": "澎湃社会",
+      "category": "society",
+      "limit": 8,
+      "enabled": true,
+      "lang": "zh"
     },
     {
       "key": "zhihu",
       "name": "知乎热榜",
       "category": "society",
       "limit": 8,
-      "enabled": true
+      "enabled": true,
+      "lang": "zh"
     },
     {
       "key": "weibo",
       "name": "微博热搜",
       "category": "society",
       "limit": 8,
-      "enabled": true
+      "enabled": false,
+      "lang": "zh",
+      "$reason": "热搜跟知乎百度高度重合，作用不大"
     },
     {
       "key": "baidu",
       "name": "百度热搜",
       "category": "society",
       "limit": 8,
-      "enabled": true
+      "enabled": false,
+      "lang": "zh",
+      "$reason": "跟知乎热榜重合，且多是标题党/营销内容，看了没信息量"
     },
     {
       "key": "36kr",
       "name": "36氪",
       "category": "business",
       "limit": 6,
-      "enabled": true
+      "enabled": true,
+      "lang": "zh"
+    },
+    {
+      "key": "ths-news",
+      "name": "同花顺财经",
+      "category": "business",
+      "limit": 12,
+      "enabled": false,
+      "lang": "zh",
+      "$reason": "7×24 快讯流：一条条数据播报，没有背景和解释，读起来像盯盘；等找到有解释力的商业媒体再补财经"
     },
     {
       "key": "ft-cn",
       "name": "FT 中文网",
       "category": "business",
       "limit": 6,
-      "enabled": true,
-      "$note": "代理，简体"
+      "enabled": false,
+      "$note": "代理，简体",
+      "lang": "zh",
+      "$reason": "RSS 从 11 月 16 日起停更，每天只在供半个月前的旧闻；站点还在更新，但抓不到新的"
     },
     {
       "key": "cnbc",
       "name": "CNBC",
       "category": "business",
       "limit": 5,
-      "enabled": true,
-      "$note": "代理，英文"
+      "enabled": false,
+      "$note": "代理，英文",
+      "lang": "zh"
     },
     {
       "key": "bbc-biz",
       "name": "BBC 财经",
       "category": "business",
       "limit": 5,
+      "enabled": false,
+      "$note": "代理，英文",
+      "lang": "zh"
+    },
+    {
+      "key": "geekpark",
+      "name": "极客公园",
+      "category": "tech",
+      "limit": 8,
       "enabled": true,
-      "$note": "代理，英文"
+      "lang": "zh"
     },
     {
       "key": "ithome",
       "name": "IT之家",
       "category": "tech",
       "limit": 8,
-      "enabled": true
+      "enabled": true,
+      "lang": "zh"
     },
     {
       "key": "sspai",
       "name": "少数派",
       "category": "tech",
       "limit": 5,
-      "enabled": true
+      "enabled": false,
+      "lang": "zh",
+      "$reason": "全是小众软件/效率工具推荐，用户不看"
     },
     {
       "key": "github",
       "name": "GitHub 趋势",
       "category": "tech",
       "limit": 6,
-      "enabled": true
+      "enabled": true,
+      "lang": "en"
     },
     {
       "key": "juejin",
       "name": "稀土掘金",
       "category": "tech",
       "limit": 6,
-      "enabled": true
+      "enabled": true,
+      "lang": "zh"
     },
     {
       "key": "v2ex",
       "name": "V2EX",
       "category": "tech",
       "limit": 5,
-      "enabled": true,
-      "$note": "代理"
+      "enabled": false,
+      "$note": "代理",
+      "lang": "zh",
+      "$reason": "论坛热帖不可控：科技位出的是「焦虑症又有点严重了」，跟分类无关"
     },
     {
       "key": "hackernews",
       "name": "Hacker News",
       "category": "tech",
       "limit": 5,
-      "enabled": true
+      "enabled": false,
+      "lang": "zh"
     },
     {
       "key": "producthunt",
       "name": "Product Hunt",
       "category": "tech",
       "limit": 5,
-      "enabled": true
+      "enabled": false,
+      "lang": "zh"
     },
     {
       "key": "hupu",
       "name": "虎扑",
       "category": "sports",
       "limit": 6,
-      "enabled": true
+      "enabled": false,
+      "lang": "zh",
+      "$reason": "步行街是闲聊不是体育；体育改用 hupu-nba（篮球场 502）"
+    },
+    {
+      "key": "hupu-nba",
+      "name": "虎扑篮球",
+      "category": "sports",
+      "limit": 6,
+      "enabled": true,
+      "lang": "zh"
+    },
+    {
+      "key": "hupu-love",
+      "name": "虎扑恋爱区",
+      "category": "entertainment",
+      "limit": 6,
+      "enabled": true,
+      "lang": "zh"
     },
     {
       "key": "ngabbs",
       "name": "NGA",
       "category": "sports",
       "limit": 6,
-      "enabled": true
+      "enabled": false,
+      "lang": "zh",
+      "$reason": "游戏只留虎扑原神 + LOL；NGA 是论坛水贴，不是体育"
     },
     {
       "key": "yystv",
       "name": "游研社",
       "category": "esports",
       "limit": 6,
-      "enabled": true
+      "enabled": false,
+      "lang": "zh",
+      "$reason": "游戏只留虎扑原神 + LOL；NGA 是论坛水贴，不是体育"
+    },
+    {
+      "key": "hupu-genshin",
+      "name": "虎扑原神",
+      "category": "esports",
+      "limit": 10,
+      "enabled": true,
+      "lang": "zh"
     },
     {
       "key": "lol",
       "name": "英雄联盟",
       "category": "esports",
       "limit": 5,
-      "enabled": true
+      "enabled": false,
+      "lang": "zh",
+      "$reason": "官网是单页应用，服务端只吐 115 字，抓不到正文；游戏只留虎扑原神"
     },
     {
       "key": "bilibili",
       "name": "B站热门",
       "category": "entertainment",
       "limit": 6,
-      "enabled": false
+      "enabled": false,
+      "lang": "zh"
     },
     {
       "key": "douban-movie",
       "name": "豆瓣新片",
       "category": "entertainment",
       "limit": 5,
-      "enabled": false
+      "enabled": false,
+      "lang": "zh"
     },
     {
       "key": "linuxdo",
@@ -256,7 +353,8 @@
       "category": "tech",
       "limit": 5,
       "enabled": false,
-      "$reason": "Cloudflare 真人验证，脚本拿不到"
+      "$reason": "Cloudflare 真人验证，脚本拿不到",
+      "lang": "zh"
     },
     {
       "key": "huxiu",
@@ -264,7 +362,8 @@
       "category": "business",
       "limit": 6,
       "enabled": false,
-      "$reason": "服务端反爬，全端点 405"
+      "$reason": "dailyhot-api 的虎嗅路由解析报 null，先关；财经留 36氪 + FT 中文",
+      "lang": "zh"
     }
   ],
   "block": {
@@ -320,5 +419,6 @@
     "title": "每日速递",
     "subtitle": "只留我关心的那几十条",
     "showBlockedStat": true
-  }
+  },
+  "$note": "lang 由源声明，不猜：zh 参与中文事件聚合，en 单独成段、不参与跨语言合并。 caps.total 要不小于各分类 quota 之和，否则排在后面的分类会被总预算截断。 caps.maxAgeHours：超过这个小时数的条目直接丢（按发布时间），没有发布时间的源保留。"
 }

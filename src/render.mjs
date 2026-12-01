@@ -48,6 +48,8 @@ function renderStats(stats) {
   const cells = [
     { value: stats.boards, label: '个榜单' },
     { value: stats.fetched, label: '条抓取' },
+    // 过期（超过 caps.maxAgeHours 的旧闻）为 0 时不占位置：这条链路上的 0 没有信息量
+    ...(Number(stats.stale) > 0 ? [{ value: stats.stale, label: '条过期' }] : []),
     { value: stats.blocked, label: '条屏蔽' },
     { value: stats.deduped, label: '条合并' },
     { value: stats.kept, label: '条留下', key: true },
@@ -65,6 +67,8 @@ function renderStats(stats) {
 function renderMeta(item) {
   const parts = []
   if (item.boardName) parts.push(`<span class="src">${esc(item.boardName)}</span>`)
+  // 英文源只有 GitHub 趋势一家，标出来免得跟中文条目混读
+  if (item.lang === 'en') parts.push('<span class="lang">EN</span>')
   if (rankText(item.rank)) parts.push(`<span>${esc(rankText(item.rank))}</span>`)
   if (item.hotText) parts.push(`<span>${esc(item.hotText)}</span>`)
 
@@ -91,6 +95,7 @@ function renderItem(item, index, state) {
     desc,
     url: item.url,
     boardName: item.boardName ?? '',
+    lang: item.lang === 'en' ? 'en' : 'zh',
     rank: item.rank ?? null,
     hotText: item.hotText ?? null,
     alsoOn: Array.isArray(item.alsoOn) ? item.alsoOn : [],
@@ -146,7 +151,11 @@ function renderFooter(digest, config) {
   const samples = Array.isArray(stats.blockedSamples) ? stats.blockedSamples : []
   const generated = clockOf(digest.generatedAt)
 
-  const pipeline = `<div class="pipeline">抓取 <b>${num(stats.fetched)}</b><span class="arrow">→</span>屏蔽 <b>${num(
+  const stalePart =
+    Number(stats.stale) > 0
+      ? `<span class="arrow">→</span>超过 ${num(stats.maxAgeHours ?? 48)} 小时 <b>${num(stats.stale)}</b>`
+      : ''
+  const pipeline = `<div class="pipeline">抓取 <b>${num(stats.fetched)}</b>${stalePart}<span class="arrow">→</span>屏蔽 <b>${num(
     stats.blocked,
   )}</b><span class="arrow">→</span>去重 <b>${num(stats.deduped)}</b><span class="arrow">→</span><span class="keep">留下 <b>${num(
     stats.kept,

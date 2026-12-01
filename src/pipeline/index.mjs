@@ -4,9 +4,10 @@
  * bundle = [{ board: { key, name, category }, items: NormalizedItem[] }]
  * （采集层 src/sources/index.mjs 的 collectAll 产出的就是这种形状）
  *
- * 流程：拍平 -> 屏蔽词过滤 -> 跨榜去重 -> 分类配额 + 轮转取条 + 打分排序 -> Digest
+ * 流程：拍平 -> 时效过滤 -> 屏蔽词过滤 -> 跨榜去重 -> 分类配额 + 轮转取条 + 打分排序 -> Digest
  */
 
+import { dropStale } from './freshness.mjs'
 import { filterItems } from './filter.mjs'
 import { dedupeItems } from './dedupe.mjs'
 import { rankCategory } from './rank.mjs'
@@ -138,7 +139,11 @@ export function runPipeline(bundle, config, meta = {}) {
   const items = flatten(entries, config)
   const fetched = items.length
 
-  const { kept: afterFilter, blocked } = filterItems(items, config)
+  const { kept: fresh, stale } = dropStale(items, {
+    maxAgeHours: Number(config?.caps?.maxAgeHours ?? 48),
+    now: new Date(meta.now ?? bundle?.generatedAt ?? Date.now()).getTime(),
+  })
+  const { kept: afterFilter, blocked } = filterItems(fresh, config)
   const { kept: afterDedupe, merged } = dedupeItems(afterFilter, config)
 
   let budget = Number(config?.caps?.total ?? Number.MAX_SAFE_INTEGER)
@@ -168,6 +173,10 @@ export function runPipeline(bundle, config, meta = {}) {
     sections,
     stats: {
       fetched,
+      stale: stale.length,
+      maxAgeHours: Number(config?.caps?.maxAgeHours ?? 48),
+      // 哪个榜单在供旧闻：FT 这种 RSS 停更的源，一眼就能看出来
+      staleBoards: [...new Set(stale.map((item) => item.boardName ?? item.board))].filter(Boolean),
       blocked: blocked.length,
       deduped: merged.length,
       kept,
