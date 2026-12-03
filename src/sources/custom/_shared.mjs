@@ -118,7 +118,9 @@ export function formatHot(value) {
 export const PROXY = process.env.BRIEF_PROXY ?? 'http://127.0.0.1:7897'
 
 export async function fetchViaProxy(url, { proxy = PROXY, timeout = 20_000 } = {}) {
-  if (!proxy) throw new Error('代理被禁用（BRIEF_PROXY 为空），无法访问 ' + url)
+  // 空代理 = 直连。GitHub Actions 等海外环境没有本地代理，但能直连这些源；
+  // 本机则默认走 127.0.0.1:7897。用 BRIEF_PROXY= 覆盖即可切换。
+  if (!proxy) return fetchText(url, {}, timeout)
   const { execFile } = await import('node:child_process')
   const { promisify } = await import('node:util')
   const run = promisify(execFile)

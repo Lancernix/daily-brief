@@ -1,0 +1,56 @@
+name: 每日速递
+
+# GitHub Actions 的 cron 是 UTC，北京时间要减 8 小时：
+#   07:00 北京 = 23:00 UTC（前一天）
+#   12:00 北京 = 04:00 UTC
+#   18:00 北京 = 10:00 UTC
+# GitHub 的定时任务在高峰期可能延迟 5~30 分钟，属正常现象。
+on:
+  schedule:
+    - cron: '0 23 * * *'
+    - cron: '0 4 * * *'
+    - cron: '0 10 * * *'
+  workflow_dispatch: # 允许在 Actions 页面手动点一次
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daily-brief
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - run: npm install
+
+      - name: 采集并生成
+        # 海外 runner 不设 BRIEF_PROXY，fetchViaProxy 会走直连
+        run: node src/index.mjs
+        env:
+          TZ: Asia/Shanghai
+
+      - name: 发布到 site 分支
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # 从远端 site 分支起步；第一次运行时它不存在
+          git fetch origin site || true
+          if git rev-parse --verify origin/site >/dev/null 2>&1; then
+            git checkout -B site origin/site
+          else
+            git checkout --orphan site
+          fi
+          # site 分支只放一个 index.html，保持干净
+          git rm -rf . --quiet || true
+          cp output/index.html ./index.html
+          git add -f index.html
+          git commit -m "chore: 更新速递 $(date +'%Y-%m-%d %H:%M')" || echo "页面无变化，跳过提交"
+          git push origin site
