@@ -22,7 +22,17 @@ Web 服务里浏览免登录，`/settings` 需要口令。第一次启动会在�
 
 - 手动：`pnpm brief`，几秒钟
 - Web 配置台：点「重新生成」，服务端触发一次构建
-- 定时：需要自己配 cron / 系统定时任务，本仓库不自带
+- 定时：仓库带 GitHub Actions，每天北京时间 07:00 / 12:00 / 18:00 各抓一次，生成后推到 `site` 分支（见下）
+
+## 部署到 EdgeOne Pages
+
+1. 在腾讯云 EdgeOne 控制台创建 Pages 项目，绑定这个 GitHub 仓库
+2. 部署分支选 `site`，构建命令留空，输出目录填 `/`（`site` 分支只有根目录一个 `index.html`）
+3. GitHub Actions 每 6 小时把最新页面推到 `site`，EdgeOne 检测到提交后自动重新部署
+
+`master` 存源码，`site` 只存生成的页面，两者不混。想改抓取时间就改 `.github/workflows/daily-brief.yml` 里的 cron（注意那是 UTC，北京时间减 8 小时）。
+
+GitHub 定时任务在高峰期可能延迟 5~30 分钟，属正常现象；也可以在 Actions 页面手动点「Run workflow」立刻抓一次。
 
 每次构建写三份东西：`output/index.html`（最新页面）、`output/latest.json`（结构化数据）、`output/archive/<日期>.html`（按天归档）。
 
