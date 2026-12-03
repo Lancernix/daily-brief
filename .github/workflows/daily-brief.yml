@@ -32,10 +32,11 @@ jobs:
       - run: npm install
 
       - name: 采集并生成
-        # 海外 runner 不设 BRIEF_PROXY，fetchViaProxy 会走直连
+        # 海外 runner 上显式清空代理：fetchViaProxy 会改走直连
         run: node src/index.mjs
         env:
           TZ: Asia/Shanghai
+          BRIEF_PROXY: ''
 
       - name: 发布到 site 分支
         run: |
