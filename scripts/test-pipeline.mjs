@@ -228,7 +228,50 @@ try {
   errors.push(`时效过滤用例崩溃: ${err.message}`)
 }
 
-// ---- 3. 结果 ----
+// ---- 3. 白名单短路回归 ----
+{
+  const { filterItems } = await import('../src/pipeline/filter.mjs')
+  const titles = [
+    '综艺节目发布会上明星互撕',
+    '某艺人发布新专辑，粉丝疯狂',
+    '震惊！法院判决该公司赔偿',
+    '刚刚，官方通报调查结果',
+  ]
+  const result = filterItems(titles.map((title) => ({ title, desc: '' })), config)
+  const blocked = new Set(result.blocked.map((item) => item.title))
+  const kept = new Set(result.kept.map((item) => item.title))
+  if (!blocked.has('综艺节目发布会上明星互撕')) {
+    errors.push('白名单回归: 「发布会」不该绕过明星八卦屏蔽组')
+  }
+  if (!blocked.has('某艺人发布新专辑，粉丝疯狂')) {
+    errors.push('白名单回归: 「发布新专辑」不该绕过明星八卦屏蔽组')
+  }
+  if (!kept.has('震惊！法院判决该公司赔偿')) {
+    errors.push('白名单回归: 法院判决语境应豁免标题党组')
+  }
+  if (!kept.has('刚刚，官方通报调查结果')) {
+    errors.push('白名单回归: 官方通报语境应豁免标题党组')
+  }
+  console.log(`白名单回归: 屏蔽 ${result.blocked.length} 条，放行 ${result.kept.length} 条`)
+}
+
+// ---- 4. 畸形 HTML 实体回归 ----
+{
+  const { decodeEntities } = await import('../src/sources/custom/_shared.mjs')
+  for (const bad of ['&#x110000;test', '&#99999999;', '&#xD800;']) {
+    try {
+      decodeEntities(bad)
+    } catch (err) {
+      errors.push(`畸形实体回归: ${bad} 抛错 ${err.message}`)
+    }
+  }
+  if (decodeEntities('&#x1F600;') !== '😀') {
+    errors.push('畸形实体回归: 合法 emoji 实体解析失败')
+  }
+  console.log('畸形实体回归: 3 个非法码点原样保留，合法实体正常解析')
+}
+
+// ---- 5. 结果 ----
 console.log('')
 if (errors.length) {
   console.error(`SCHEMA 校验失败 ${errors.length} 处：`)

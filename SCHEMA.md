@@ -75,7 +75,8 @@ Stats = {
   deduped: number            // 跨榜同题被合并的条数
   kept: number               // 最终呈现条数
   boards: number             // 成功采集的榜单数
-  failedBoards: string[]     // 采集失败的榜单 key
+  failedBoards: string[]     // 采集失败的榜单 key（保持兼容）
+  failedDetails: { key: string, name: string, reason: string }[]  // 带简短失败原因，供页面展示
   blockedSamples: { title: string, boardName: string, group: string }[]  // 最多 12 条，用于「被过滤了什么」折叠区
 }
 ```
@@ -131,7 +132,7 @@ Stats = {
 | POST | `/login` | 公开 | 表单提交口令，成功 302 → `/settings`，失败 302 → `/login?e=1` |
 | POST | `/logout` | 公开 | 清 Cookie，302 → `/` |
 | GET | `/api/session` | 公开 | `{ authenticated: boolean }` |
-| GET | `/api/config` | 公开 | 完整配置（去掉 `$comment`/`$note`/`$reason`，不含任何密钥） |
+| GET | `/api/config` | 需登录 | 完整配置（去掉所有 `$` 注释字段；`$note` 投影为只读 `note` 供设置页展示，`$reason` + `enabled:false` 投影为 `reason`/`unavailable`，不含任何密钥） |
 | PUT | `/api/config` | 需登录 | body 为**部分**配置：`{categories?, boards?, block?, caps?, server?}`；校验后原子写回 `config/brief.json`，返回 `{ ok, config }`；非法值返回 400 + `{ ok:false, error }` |
 | POST | `/api/refresh` | 需登录 | 触发一次采集+生成，返回 `{ ok, date, stats }`；失败 500 + error |
 | GET | `/api/digest` | 公开 | 最新 Digest JSON（`output/latest.json`） |

@@ -24,10 +24,14 @@ export function loadConfig() {
 
 function pruneArchive(dir, keepDays) {
   if (!existsSync(dir) || !keepDays) return 0
-  const files = readdirSync(dir)
+  // 按日期删，不是按文件个数：断更几天后「保留 30 个文件」会留下很旧的归档
+  const cutoff = Date.now() - Number(keepDays) * 86_400_000
+  const overflow = readdirSync(dir)
     .filter((f) => /^\d{4}-\d{2}-\d{2}\.html$/.test(f))
-    .sort()
-  const overflow = files.slice(0, Math.max(0, files.length - keepDays))
+    .filter((f) => {
+      const ms = Date.parse(f.replace('.html', ''))
+      return Number.isFinite(ms) && ms < cutoff
+    })
   for (const f of overflow) unlinkSync(join(dir, f))
   return overflow.length
 }

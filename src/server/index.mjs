@@ -142,10 +142,11 @@ function readBody(req, limit) {
     req.on('data', (chunk) => {
       size += chunk.length
       if (size > limit) {
+        // 不能 req.destroy()：socket 直接断开，客户端收到的是连接重置而不是 413
         const err = new Error('请求体过大')
         err.statusCode = 413
+        req.pause()
         reject(err)
-        req.destroy()
         return
       }
       chunks.push(chunk)
@@ -291,6 +292,7 @@ async function handleApi(req, res, pathname) {
 
   if (pathname === '/api/config') {
     if (method === 'GET' || method === 'HEAD') {
+      if (!apiGuard(req, res)) return
       return sendJson(res, 200, { ok: true, config: getPublicConfig() })
     }
     if (method === 'PUT') {

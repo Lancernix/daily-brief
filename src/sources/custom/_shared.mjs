@@ -49,11 +49,21 @@ export function decodeEntities(text) {
     .replace(/\]\]>/g, '')
     .replace(/&(#x?[0-9a-fA-F]+|[a-z]+);/g, (m, code) => {
       if (ENTITIES[code]) return ENTITIES[code]
-      if (code.startsWith('#x') || code.startsWith('#X')) {
-        return String.fromCodePoint(parseInt(code.slice(2), 16))
+      // 上游页面里一个畸形实体（&#x110000;、&#99999999;）就能让整榜采集抛错，
+      // 这里守住范围：超出 Unicode 或落在 surrogate 区间的原样保留。
+      const point =
+        code.startsWith('#x') || code.startsWith('#X')
+          ? parseInt(code.slice(2), 16)
+          : code.startsWith('#')
+            ? parseInt(code.slice(1), 10)
+            : NaN
+      if (!Number.isInteger(point) || point < 0 || point > 0x10ffff) return m
+      if (point >= 0xd800 && point <= 0xdfff) return m
+      try {
+        return String.fromCodePoint(point)
+      } catch {
+        return m
       }
-      if (code.startsWith('#')) return String.fromCodePoint(parseInt(code.slice(1), 10))
-      return m
     })
     .replace(/<[^>]+>/g, '')
     .replace(/\s+/g, ' ')

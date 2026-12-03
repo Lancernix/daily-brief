@@ -128,6 +128,36 @@ function failedKeys(failed) {
     .filter((key) => typeof key === 'string' && key !== '')
 }
 
+/** 把采集错误收敛成一句人话，别把带 URL 的栈信息糊到页面上 */
+function summarizeFailure(error) {
+  const text = String(error ?? '')
+  if (!text) return '未知原因'
+  if (/代理抓取失败|Failed to connect to 127\.0\.0\.1|ECONNREFUSED/.test(text)) {
+    return '本地代理未启动或不可达'
+  }
+  if (/HTTP 4\d{2}|HTTP 5\d{2}/.test(text)) return `源站返回 ${text.match(/HTTP \d{3}/)[0]}`
+  if (/timeout|aborted|超时|ETIMEDOUT/i.test(text)) return '请求超时'
+  if (/不是 JSON|结构|解析/.test(text)) return '上游返回格式变了'
+  return text.replace(/\s+/g, ' ').slice(0, 60)
+}
+
+/** 带原因的失败列表，供页面展示；failedBoards 保持 string[] 兼容 */
+function failedDetails(failed) {
+  if (!Array.isArray(failed)) return []
+  return failed
+    .map((entry) => {
+      const board = typeof entry === 'string' ? null : entry?.board
+      const key = typeof entry === 'string' ? entry : board?.key ?? entry?.key
+      if (typeof key !== 'string' || key === '') return null
+      return {
+        key,
+        name: board?.name ?? key,
+        reason: summarizeFailure(typeof entry === 'string' ? '' : entry?.error),
+      }
+    })
+    .filter(Boolean)
+}
+
 /**
  * @param {any} bundle 采集结果（数组或 { boards } / { sections }）
  * @param {object} config config/brief.json 解析结果
@@ -182,6 +212,7 @@ export function runPipeline(bundle, config, meta = {}) {
       kept,
       boards: entries.length,
       failedBoards: failedKeys(meta.failed ?? bundle?.failed),
+      failedDetails: failedDetails(meta.failed ?? bundle?.failed),
       blockedSamples: blocked.slice(0, MAX_BLOCKED_SAMPLES).map((item) => ({
         title: item.title,
         boardName: item.boardName,

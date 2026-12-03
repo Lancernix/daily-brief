@@ -24,13 +24,6 @@ function esc(value) {
     .replace(/'/g, '&#39;')
 }
 
-/** 12.4 -> '12'；1204 -> '1,204' */
-function num(value) {
-  const n = Number(value)
-  if (!Number.isFinite(n)) return '0'
-  return n.toLocaleString('en-US')
-}
-
 /** 榜单排名：'第 1 位' */
 function rankText(rank) {
   return Number.isFinite(Number(rank)) ? `第 ${Number(rank)} 位` : ''
@@ -43,26 +36,6 @@ function clockOf(iso) {
 }
 
 /* ── 片段 ─────────────────────────────────────────────── */
-
-function renderStats(stats) {
-  const cells = [
-    { value: stats.boards, label: '个榜单' },
-    { value: stats.fetched, label: '条抓取' },
-    // 过期（超过 caps.maxAgeHours 的旧闻）为 0 时不占位置：这条链路上的 0 没有信息量
-    ...(Number(stats.stale) > 0 ? [{ value: stats.stale, label: '条过期' }] : []),
-    { value: stats.blocked, label: '条屏蔽' },
-    { value: stats.deduped, label: '条合并' },
-    { value: stats.kept, label: '条留下', key: true },
-  ]
-  const html = cells
-    .filter((c) => Number.isFinite(Number(c.value)))
-    .map(
-      (c) =>
-        `<div class="stat${c.key ? ' is-key' : ''}"><b>${num(c.value)}</b><i>${esc(c.label)}</i></div>`,
-    )
-    .join('\n    ')
-  return `<div class="stats">\n    ${html}\n  </div>`
-}
 
 function renderMeta(item) {
   const parts = []
@@ -124,7 +97,7 @@ function renderNav(sections) {
     .map((section, index) => {
       return `<a class="tab${index === 0 ? ' is-on' : ''}" href="#sec-${esc(section.category)}" data-i="${index}">${esc(
         section.label,
-      )}<span class="tc">${section.items.length}</span></a>`
+      )}</a>`
     })
     .join('\n      ')
   return `<nav class="tabs" id="tabs" aria-label="分类">
@@ -138,16 +111,6 @@ function renderFooter(digest, config) {
   const samples = Array.isArray(stats.blockedSamples) ? stats.blockedSamples : []
   const generated = clockOf(digest.generatedAt)
 
-  const stalePart =
-    Number(stats.stale) > 0
-      ? `<span class="arrow">→</span>超过 ${num(stats.maxAgeHours ?? 48)} 小时 <b>${num(stats.stale)}</b>`
-      : ''
-  const pipeline = `<div class="pipeline">抓取 <b>${num(stats.fetched)}</b>${stalePart}<span class="arrow">→</span>屏蔽 <b>${num(
-    stats.blocked,
-  )}</b><span class="arrow">→</span>去重 <b>${num(stats.deduped)}</b><span class="arrow">→</span><span class="keep">留下 <b>${num(
-    stats.kept,
-  )}</b></span></div>`
-
   const list = samples.length
     ? `<ul class="blist">
 ${samples
@@ -160,36 +123,38 @@ ${samples
   )
   .join('\n')}
       </ul>`
-    : `<p class="pipeline" style="border-bottom:0">今天没有可展示的样本。</p>`
+    : `<p class="pipeline" style="border-bottom:0">没有可展示的样本。</p>`
 
+  const details = Array.isArray(stats.failedDetails) ? stats.failedDetails : []
   const failed = Array.isArray(stats.failedBoards) ? stats.failedBoards : []
-  const failLine = failed.length
-    ? `<span class="fail">${failed.length} 个榜单没抓到：${esc(failed.join('、'))}</span>`
-    : `<span>榜单全部正常</span>`
+  const failLine = details.length
+    ? `<span class="fail">没抓到：${details
+        .map((d) => `${esc(d.name ?? d.key)}（${esc(d.reason)}）`)
+        .join('、')}</span>`
+    : failed.length
+      ? `<span class="fail">没抓到：${esc(failed.join('、'))}</span>`
+      : `<span>榜单全部正常</span>`
 
-  const details = showBlocked
+  const detailBlock = showBlocked
     ? `  <details>
-    <summary>今天被过滤掉了什么<span class="tag-count">${num(
-      stats.blocked,
-    )} 条</span><span class="caret" aria-hidden="true"></span></summary>
+    <summary>今天被过滤掉了什么<span class="caret" aria-hidden="true"></span></summary>
     <div class="blocked">
-      ${pipeline}
       ${list}
     </div>
   </details>`
     : ''
 
-  return `<dialog class="sheet" id="stats-sheet" aria-label="本期统计">
+  return `<dialog class="sheet" id="stats-sheet" aria-label="本期记录">
   <div class="sheet-inner">
     <div class="sheet-top">
-      <span class="sheet-kicker">本期统计</span>
+      <span class="sheet-kicker">本期记录</span>
       <button class="sheet-close" type="button" data-close aria-label="关闭">×</button>
     </div>
     <div class="sheet-body">
-${details}
+${detailBlock}
   <div class="colophon">
     <span>${generated ? `${esc(generated)} 生成` : '生成完毕'}</span>
-    <span>${num(stats.boards)} 个榜单 · ${failLine}</span>
+    <span>${failLine}</span>
     <a href="/settings">配置</a>
   </div>
     </div>
@@ -220,7 +185,7 @@ export function render(digest, config = {}) {
   const bar = `  <header class="bar">
     <div class="bar-row">
       <span class="bar-date">${esc(digest.date ?? '')} ${esc(digest.weekday ?? '')}</span>${updated ? `<span class="bar-upd">${esc(updated)} 更新</span>` : ''}
-      <button class="bar-btn" type="button" id="open-stats">统计</button>
+      <button class="bar-btn" type="button" id="open-stats">过滤记录</button>
     </div>
     ${nav}
   </header>`

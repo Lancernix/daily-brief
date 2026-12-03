@@ -4,7 +4,7 @@
   "weekday": "周日",
   "sections": [
     {
-      "category": "news",
+      "category": "society",
       "label": "社会热点",
       "items": [
         {
@@ -19,7 +19,11 @@
           "hotText": "108万热度",
           "timestamp": null,
           "alsoOn": [
-            { "board": "ithome", "boardName": "IT之家", "rank": 4 }
+            {
+              "board": "ithome",
+              "boardName": "IT之家",
+              "rank": 4
+            }
           ],
           "score": 92.4
         },
@@ -49,8 +53,16 @@
           "hotText": null,
           "timestamp": null,
           "alsoOn": [
-            { "board": "toutiao", "boardName": "今日头条", "rank": 9 },
-            { "board": "qq-news", "boardName": "腾讯新闻", "rank": 11 }
+            {
+              "board": "toutiao",
+              "boardName": "今日头条",
+              "rank": 9
+            },
+            {
+              "board": "qq-news",
+              "boardName": "腾讯新闻",
+              "rank": 11
+            }
           ],
           "score": 74.8
         }
@@ -86,14 +98,18 @@
           "hotText": "47.1万",
           "timestamp": null,
           "alsoOn": [
-            { "board": "zhihu", "boardName": "知乎热榜", "rank": 7 }
+            {
+              "board": "zhihu",
+              "boardName": "知乎热榜",
+              "rank": 7
+            }
           ],
           "score": 79.5
         }
       ]
     },
     {
-      "category": "finance",
+      "category": "business",
       "label": "财经行业",
       "items": [
         {
@@ -128,7 +144,11 @@
           "hotText": null,
           "timestamp": null,
           "alsoOn": [
-            { "board": "zhihu", "boardName": "知乎热榜", "rank": 18 }
+            {
+              "board": "zhihu",
+              "boardName": "知乎热榜",
+              "rank": 18
+            }
           ],
           "score": 66.0
         }
@@ -143,9 +163,21 @@
     "boards": 18,
     "failedBoards": [],
     "blockedSamples": [
-      { "title": "霍启山晒与娜然合影官宣恋情，有哪些想说的？", "boardName": "知乎热榜", "group": "明星八卦 & 综艺" },
-      { "title": "你是从什么时候开始卸载抖音的？", "boardName": "知乎热榜", "group": "短视频 / 网红热点" },
-      { "title": "震惊！这三个信号说明行业要变天了", "boardName": "今日头条", "group": "标题党 & 营销号" }
+      {
+        "title": "霍启山晒与娜然合影官宣恋情，有哪些想说的？",
+        "boardName": "知乎热榜",
+        "group": "明星八卦 & 综艺"
+      },
+      {
+        "title": "你是从什么时候开始卸载抖音的？",
+        "boardName": "知乎热榜",
+        "group": "短视频 / 网红热点"
+      },
+      {
+        "title": "震惊！这三个信号说明行业要变天了",
+        "boardName": "今日头条",
+        "group": "标题党 & 营销号"
+      }
     ]
   }
 }

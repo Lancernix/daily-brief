@@ -4,9 +4,12 @@
  * 规则（见 SCHEMA.md §3）：
  *   1. 把 `title + ' ' + desc` 拼成文本；
  *   2. 按 config.block.groups 顺序逐组匹配，组内任一 pattern 命中即算命中该组；
- *   3. 若文本命中 config.block.whitelist 任一条（产业 / 公司 / 财报 / 监管 / 政策 / 法院 /
- *      警方 / 通报 / 研究 / 开源 …），视为强信号语境，直接放行；
- *   4. 非法正则只 warn 不抛错。
+ *   3. 若标题前 30 字命中 config.block.whitelist 任一条（法院判决 / 监管通报 /
+ *      上市公司公告 / 论文发表 …），视为强信号语境，**只豁免「标题党」组**。
+ *      不能全局短路：早先白名单里有裸的「发布」「通报」，一条八卦标题写上
+ *      「发布会」就能绕过所有屏蔽组。
+ *   4. 白名单只检查标题开头，避免正文里顺带提一句「监管」就洗白整条；
+ *   5. 非法正则只 warn 不抛错。
  */
 
 const COMMENT_PREFIX = '$comment'
@@ -56,15 +59,17 @@ export function filterItems(items, config) {
   const blocked = []
 
   for (const item of items ?? []) {
-    const text = `${item.title ?? ''} ${item.desc ?? ''}`
+    const title = String(item.title ?? '')
+    const text = `${title} ${item.desc ?? ''}`
+    // 只看标题开头：强语境词得是这条新闻的主体，不能是正文里捎带的一句
+    const strongContext = whitelist.some((re) => re.test(title.slice(0, 30)))
 
-    // 白名单优先：强信号语境放行
-    if (whitelist.some((re) => re.test(text))) {
-      kept.push(item)
-      continue
-    }
-
-    const hit = groups.find((group) => group.regexes.some((re) => re.test(text)))
+    const hit = groups.find(
+      (group) =>
+        group.regexes.some((re) => re.test(text)) &&
+        // 强语境只豁免标题党：「刚刚，法院判了」是真新闻，不是营销号
+        !(strongContext && group.id === 'clickbait'),
+    )
     if (hit) {
       blocked.push({ ...item, group: hit.label, groupId: hit.id })
     } else {

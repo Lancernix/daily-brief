@@ -9,6 +9,7 @@
  */
 
 const REFRESH_TIMEOUT = 60_000
+const SAVE_TIMEOUT = 15_000
 const QUOTA_MAX = 50
 const LIMIT_MAX = 50
 
@@ -163,7 +164,7 @@ function boardRow(b) {
   // 服务端对「技术上采不到」的榜单打 unavailable:true 并给 reason（用户自己关的不打）
   const unavailable = b.unavailable === true || (Boolean(b.reason || b.$reason) && !b.enabled)
   const disabled = unavailable ? ' disabled' : ''
-  const note = unavailable ? esc(b.reason || b.$reason) : b.$note ? esc(b.$note) : ''
+  const note = unavailable ? esc(b.reason || b.$reason) : b.note || b.$note ? esc(b.note || b.$note) : ''
   return `<div class="row${unavailable ? ' is-off' : ''}" data-board="${esc(b.key)}">
       <div class="row-main">
         <span class="row-name">${esc(b.name ?? b.key)}</span>
@@ -335,6 +336,15 @@ async function save() {
   const payload = buildPayload()
   if (!Object.keys(payload).length) return
 
+  // 提交瞬间快照表单：请求在途时用户改的值不能被当成「已保存」
+  const submitted = {
+    categories: collectCategories(),
+    boards: collectBoards(),
+    groups: collectGroups(),
+  }
+  const controller = new AbortController()
+  const timer = setTimeout(() => controller.abort(), SAVE_TIMEOUT)
+
   state.saving = true
   const btn = $('btn-save')
   btn.disabled = true
@@ -346,6 +356,7 @@ async function save() {
       method: 'PUT',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify(payload),
+      signal: controller.signal,
     })
     const data = await res.json().catch(() => ({}))
 
@@ -353,18 +364,22 @@ async function save() {
       throw new Error(data.error || `保存失败（${res.status}）`)
     }
 
-    // 以提交后的表单值作为新的基线
+    // 以提交时的快照作为新基线
     state.base = {
       ...state.base,
-      categories: mergeBy(state.base.categories, collectCategories()),
-      boards: mergeBy(state.base.boards, collectBoards()),
-      groups: mergeBy(state.base.groups, collectGroups()),
+      categories: mergeBy(state.base.categories, submitted.categories),
+      boards: mergeBy(state.base.boards, submitted.boards),
+      groups: mergeBy(state.base.groups, submitted.groups),
     }
     if (data.config) state.cfg = data.config
     setStatus(`已保存 · ${stamp()}`, 'ok')
   } catch (err) {
-    setStatus(err.message || '保存失败', 'err')
+    setStatus(
+      err.name === 'AbortError' ? `保存超时（${SAVE_TIMEOUT / 1000} 秒）` : err.message || '保存失败',
+      'err',
+    )
   } finally {
+    clearTimeout(timer)
     state.saving = false
     btn.textContent = '保存'
     syncUI()
@@ -451,7 +466,7 @@ function normalizeConfig(raw) {
       name: String(b.name ?? b.key ?? ''),
       category: String(b.category ?? ''),
       limit: clampInt(b.limit, LIMIT_MAX),
-      enabled: b.enabled === true,
+      enabled: b.enabled !== false,
       reason: b.reason ?? b.$reason ?? '',
       unavailable: b.unavailable === true,
       $note: b.$note ?? b.note ?? '',

@@ -105,23 +105,6 @@ h1{
   letter-spacing:.02em;
 }
 
-/* ───────── 统计条 ───────── */
-.stats{
-  display:flex;flex-wrap:wrap;align-items:baseline;
-  margin:var(--sp-6) 0 0;padding:var(--sp-3) 0;
-  border-top:1px solid var(--rule);
-  border-bottom:1px solid var(--rule);
-}
-.stat{
-  display:flex;align-items:baseline;gap:6px;
-  padding-right:18px;margin-right:18px;
-  border-right:1px solid var(--rule-soft);
-}
-.stat:last-child{border-right:0;margin-right:0;padding-right:0}
-.stat b{font-family:var(--serif);font-size:1.02rem;font-weight:var(--fw-semi);color:var(--ink);letter-spacing:.01em}
-.stat i{font-style:normal;font-size:10.5px;letter-spacing:.1em;color:var(--ink-4)}
-.stat.is-key b{color:var(--accent-deep)}
-
 /* ───────── 分类导航 ───────── */
 .nav{
   position:sticky;top:0;z-index:var(--z-sticky);
@@ -294,61 +277,6 @@ summary .tag-count{font-family:var(--mono);font-size:10.5px;color:var(--ink-4);l
 .colophon a{color:var(--ink-3);text-decoration:none;border-bottom:1px solid var(--rule)}
 .colophon a:hover{color:var(--accent-deep);border-color:var(--accent)}
 
-/* ───────── 站内速读抽屉 ───────── */
-.reader{
-  width:min(620px, calc(100vw - 32px));
-  max-height:min(78vh, 680px);
-  padding:0;border:1px solid var(--rule);border-radius:var(--r-md);
-  background:var(--bg-card);color:var(--ink-2);
-  box-shadow:var(--e3);
-}
-.reader::backdrop{background:rgba(19,16,14,.34);backdrop-filter:blur(2px)}
-.reader-inner{padding:var(--sp-6) var(--sp-8) var(--sp-8)}
-.reader-top{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-4)}
-.reader-kicker{
-  font-family:var(--mono);font-size:var(--fs-2xs);
-  letter-spacing:var(--ls-wider);color:var(--accent-deep);
-}
-.reader-close{
-  flex:none;width:var(--tap-min);height:var(--tap-min);margin:-10px -12px 0 0;
-  border:0;background:none;color:var(--ink-4);
-  font-size:22px;line-height:1;cursor:pointer;border-radius:var(--r-sm);
-}
-.reader-close:hover{color:var(--ink);background:var(--bg-tert)}
-.reader-title{
-  margin:var(--sp-4) 0 0;
-  font-family:var(--serif);font-size:1.42rem;font-weight:var(--fw-semi);
-  line-height:var(--lh-snug);color:var(--ink);
-}
-.reader-desc{
-  margin:var(--sp-5) 0 0;
-  font-size:var(--fs-sm);line-height:var(--lh-relaxed);color:var(--ink-2);
-  padding-left:var(--sp-4);border-left:2px solid var(--brand-border);
-}
-.reader-meta{
-  margin:var(--sp-5) 0 0;font-family:var(--mono);
-  font-size:var(--fs-xs);letter-spacing:var(--ls-wide);color:var(--ink-4);
-}
-.reader-also{display:flex;flex-wrap:wrap;gap:var(--sp-2);margin-top:var(--sp-3)}
-.reader-tag{
-  padding:2px 8px;border-radius:var(--r-xs);
-  background:var(--bg-tert);color:var(--ink-3);
-  font-size:var(--fs-xs);line-height:1.7;
-}
-.reader-actions{
-  display:flex;flex-wrap:wrap;align-items:center;gap:var(--sp-3);
-  margin-top:var(--sp-8);padding-top:var(--sp-5);
-  border-top:1px solid var(--rule-soft);
-}
-.reader-go{
-  display:inline-flex;align-items:center;min-height:var(--tap-min);
-  padding:0 var(--sp-5);border-radius:var(--r-sm);
-  background:var(--accent);color:var(--text-on-brand);
-  font-size:var(--fs-sm);text-decoration:none;font-weight:var(--fw-medium);
-}
-.reader-go:hover{background:var(--accent-deep)}
-.reader-hint{font-size:var(--fs-xs);color:var(--ink-4)}
-
 /* ───────── 外观切换（配色 / 明暗） ───────── */
 .dock{
   position:fixed;right:14px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:var(--z-dropdown);
@@ -379,11 +307,7 @@ summary .tag-count{font-family:var(--mono);font-size:10.5px;color:var(--ink-4);l
   .wrap{padding:28px 18px calc(56px + env(safe-area-inset-bottom))}
   h1{font-size:1.88rem}
   .sub{font-size:.95rem}
-  .stats{display:grid;grid-template-columns:repeat(5,1fr);gap:0;margin-top:var(--sp-5);padding:11px 0}
-  .stat{display:block;padding:0 0 0 9px;margin:0;border-right:1px solid var(--rule-soft)}
-  .stat:first-child{padding-left:0}
-  .stat b{display:block;font-size:1rem;line-height:1.4}
-  .stat i{display:block;margin-top:1px;font-size:9.4px;letter-spacing:.02em}
+
   .nav{margin:0 -18px;padding:8px 18px;--nav-h:46px}
   .nav a{min-height:34px;padding:0 11px;font-size:12px}
   .sec{margin-top:26px}
@@ -401,14 +325,7 @@ summary .tag-count{font-family:var(--mono);font-size:10.5px;color:var(--ink-4);l
   .blocked{padding:0 14px 15px}
   .blist .bb{margin-left:0}
   .colophon{margin-top:var(--sp-5)}
-  .reader{
-    width:100vw;max-width:100vw;max-height:82vh;
-    margin:auto 0 0;border-radius:var(--r-md) var(--r-md) 0 0;
-  }
-  .reader-inner{padding:var(--sp-5) var(--sp-5) calc(var(--sp-8) + env(safe-area-inset-bottom))}
-  .reader-title{font-size:1.22rem}
-  .reader-actions .reader-go{flex:1 1 auto;justify-content:center}
-  .reader-hint{flex:1 1 100%}
+
 }
 
 /* ───────── 布局：顶部分类条 + 横向分页 ───────── */
@@ -436,7 +353,6 @@ body{overscroll-behavior:none}
 .tab:focus-visible{outline:2px solid var(--ring);outline-offset:-2px;border-radius:var(--r-xs)}
 .tab.is-on{color:var(--ink);border-bottom-color:var(--accent);font-weight:var(--fw-semi)}
 .tab .tn{font-family:var(--mono);font-size:9.5px;color:var(--accent);letter-spacing:.06em}
-.tab .tc{font-size:10px;color:var(--ink-4);margin-left:1px}
 
 .pager{flex:1;display:flex;overflow-x:auto;overflow-y:hidden;
   scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}

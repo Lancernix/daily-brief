@@ -64,7 +64,13 @@ export async function ensureApi(port = DEFAULT_PORT) {
   // 子进程不该把父进程钉在事件循环里——不然一次 CLI 跑完还得手动 process.exit
   child.unref()
 
-  await waitReady(target)
+  try {
+    await waitReady(target)
+  } catch (err) {
+    // 起不来就收掉子进程，否则重试会再起一个，留下孤儿占用端口
+    child.kill()
+    throw err
+  }
   serverStarted = true
   boundPort = target
   return target

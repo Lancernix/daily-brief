@@ -56,7 +56,7 @@
     },
     {
       "key": "entertainment",
-      "label": "情感八卦",
+      "label": "生活情感",
       "quota": 10,
       "enabled": true
     }
@@ -110,7 +110,7 @@
     {
       "key": "toutiao",
       "name": "今日头条",
-      "category": "news",
+      "category": "society",
       "limit": 10,
       "enabled": false,
       "lang": "zh",
@@ -327,9 +327,9 @@
       "name": "英雄联盟",
       "category": "esports",
       "limit": 5,
-      "enabled": false,
+      "enabled": true,
       "lang": "zh",
-      "$reason": "官网是单页应用，服务端只吐 115 字，抓不到正文；游戏只留虎扑原神"
+      "$note": "启用 2026-12-03：手写 fetcher 实测可用，30 条"
     },
     {
       "key": "bilibili",
@@ -409,7 +409,7 @@
       }
     ],
     "whitelist": [
-      "产业|行业|公司|财报|融资|IPO|上市|监管|政策|法院|判决|警方|通报|研究|论文|开源|发布"
+      "^(?![\\s\\S]*(?:明星|艺人|粉丝|网红|恋情|综艺|主播|带货|塌房))[\\s\\S]{0,30}(?:法院判决|法院裁定|法院审理|判决生效|宣判|监管通报|官方通报|上市公司公告|财报发布|IPO|融资完成|论文发表|研究成果|开源发布)"
     ]
   },
   "dedupe": {

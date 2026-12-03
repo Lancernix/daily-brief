@@ -9,12 +9,13 @@
 
 import { readFileSync, writeFileSync, renameSync, existsSync, statSync, mkdirSync } from 'node:fs'
 import { join, dirname } from 'node:path'
+import { randomUUID } from 'node:crypto'
 
 import { ROOT, CONFIG_PATH, buildBrief } from '../build.mjs'
 
 const OUTPUT_DIR = join(ROOT, 'output')
 const LATEST_PATH = join(OUTPUT_DIR, 'latest.json')
-const TMP_PATH = join(dirname(CONFIG_PATH), '.brief.json.tmp')
+const CONFIG_DIR = dirname(CONFIG_PATH)
 
 const CATEGORY_FIELDS = ['key', 'label', 'quota', 'enabled']
 const BOARD_FIELDS = ['key', 'name', 'category', 'limit', 'enabled']
@@ -52,6 +53,11 @@ export function readConfigRaw() {
  */
 export function toPublicConfig(raw = readConfigRaw()) {
   const config = stripComments(raw)
+  const noteByKey = new Map(
+    (Array.isArray(raw?.boards) ? raw.boards : [])
+      .filter((board) => typeof board?.$note === 'string' && board.$note.trim() !== '')
+      .map((board) => [board.key, board.$note.trim()]),
+  )
   const reasonByKey = new Map(
     (Array.isArray(raw?.boards) ? raw.boards : [])
       .filter((board) => typeof board?.$reason === 'string' && board.$reason.trim() !== '')
@@ -60,8 +66,10 @@ export function toPublicConfig(raw = readConfigRaw()) {
   if (Array.isArray(config.boards) && reasonByKey.size > 0) {
     config.boards = config.boards.map((board) => {
       const reason = reasonByKey.get(board.key)
-      if (!reason || board.enabled !== false) return board
-      return { ...board, reason, unavailable: true }
+      const note = noteByKey.get(board.key)
+      const out = { ...board, ...(note ? { note } : {}) }
+      if (!reason || board.enabled !== false) return out
+      return { ...out, reason, unavailable: true }
     })
   }
   return config
@@ -275,9 +283,11 @@ export function mergeConfig(current, patch) {
 
 /** 先写临时文件再 rename，避免写一半被读到 */
 export function writeConfigAtomic(config) {
-  mkdirSync(dirname(CONFIG_PATH), { recursive: true })
-  writeFileSync(TMP_PATH, `${JSON.stringify(config, null, 2)}\n`, { mode: 0o644 })
-  renameSync(TMP_PATH, CONFIG_PATH)
+  mkdirSync(CONFIG_DIR, { recursive: true })
+  // 固定临时名会被并发写互相覆盖；每个请求一个独立临时文件再 rename
+  const tmp = join(CONFIG_DIR, `.brief.${process.pid}.${randomUUID()}.tmp`)
+  writeFileSync(tmp, `${JSON.stringify(config, null, 2)}\n`, { mode: 0o644 })
+  renameSync(tmp, CONFIG_PATH)
 }
 
 /**
@@ -346,11 +356,23 @@ export function getHealth() {
  * @returns {Promise<{digest: object, seconds: number, pruned: number}>}
  */
 let inflight = null
+const REFRESH_TIMEOUT_MS = 120_000
+
 export function refresh() {
   if (!inflight) {
     inflight = (async () => {
-      const { digest, seconds, pruned } = await buildBrief()
-      return { digest, seconds, pruned }
+      let timer
+      const timeout = new Promise((_resolve, reject) => {
+        timer = setTimeout(
+          () => reject(new Error(`构建超时（${REFRESH_TIMEOUT_MS / 1000} 秒），请查看日志`)),
+          REFRESH_TIMEOUT_MS,
+        )
+      })
+      try {
+        return await Promise.race([buildBrief(), timeout])
+      } finally {
+        clearTimeout(timer)
+      }
     })().finally(() => {
       inflight = null
     })
