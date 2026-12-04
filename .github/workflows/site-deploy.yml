@@ -1,0 +1,29 @@
+name: 部署 site 分支
+
+# 给「直接往 site 分支推 index.html」这条路径补一个触发器。
+# 定时任务那边是自己推、自己调钩子，用 GITHUB_TOKEN 推送不会触发 workflow，
+# 所以两处不会重复部署。
+on:
+  push:
+    branches: [site]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      EDGEONE_HOOK: ${{ secrets.EDGEONE_DEPLOY_HOOK }}
+    steps:
+      - name: 调部署钩子
+        if: env.EDGEONE_HOOK != ''
+        run: |
+          code=$(curl -sS -X POST "$EDGEONE_HOOK" -o /dev/null -w '%{http_code}' --max-time 30 || echo 000)
+          echo "deploy hook -> $code"
+          [ "$code" = "200" ] || [ "$code" = "201" ] || { echo "::error::部署钩子返回 $code"; exit 1; }
+
+      - name: 没配置钩子
+        if: env.EDGEONE_HOOK == ''
+        run: echo "::warning::没有 EDGEONE_DEPLOY_HOOK，跳过。去 GitHub 仓库 Settings → Secrets 添加。"
