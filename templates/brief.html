@@ -23,6 +23,32 @@
   } catch (e) {}
 })();
 </script>
+<script>
+/* 判断这台机器有没有「中文衬线」可用。用 canvas 量宽：候选字体装了的话，
+   量出来的宽度会跟纯 serif 兜底不同；没装则完全一致。 */
+(function () {
+  var r = document.documentElement;
+  try {
+    var q = new URLSearchParams(location.search).get('font');
+    if (q === 'sans') { r.classList.add('no-cjk-serif'); return; }
+    if (q === 'serif') return;
+  } catch (e) {}
+  try {
+    var ctx = document.createElement('canvas').getContext('2d');
+    var probeText = '汉字测试字体样张';
+    ctx.font = '40px serif';
+    var base = ctx.measureText(probeText).width;
+    var candidates = ['Songti SC', 'Noto Serif SC', 'Noto Serif CJK SC', 'Source Han Serif SC', 'STSong', 'SimSun'];
+    for (var i = 0; i < candidates.length; i += 1) {
+      ctx.font = '40px "' + candidates[i] + '", serif';
+      if (Math.abs(ctx.measureText(probeText).width - base) > 1) return;
+    }
+    r.classList.add('no-cjk-serif');
+  } catch (e) {
+    r.classList.add('no-cjk-serif');
+  }
+})();
+</script>
 <title>{{TITLE}}</title>
 <style>
 /* ==== 设计令牌（构建时从 src/web/tokens.css 内联，保证单文件零外部请求） ==== */
@@ -56,6 +82,10 @@
 }
 
 html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+/* 中文衬线缺席时（绝大多数安卓机没有 Songti / Noto Serif SC），
+   Charter / Georgia 只剩英文有字，中文会掉到系统黑体，一套标题里两种字重两种骨架。
+   这种时候整体退回无衬线，中英同源，比"英文衬线 + 中文黑体"整齐得多。 */
+html.no-cjk-serif{--serif:var(--sans)}
 body{
   margin:0;
   background:var(--bg);
