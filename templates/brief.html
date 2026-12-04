@@ -297,6 +297,8 @@ summary .tag-count{font-family:var(--mono);font-size:10.5px;color:var(--ink-4);l
 .dock button:hover{background:var(--bg-tert);color:var(--ink)}
 .dock button:focus-visible{outline:2px solid var(--ring);outline-offset:2px}
 .dock svg{display:block}
+.dock .i-refresh{transition:transform var(--dur-base) var(--ease-out)}
+.dock button.is-spinning .i-refresh{transform:rotate(360deg)}
 .dock .i-sun{display:none}
 [data-theme='dark'] .dock .i-sun{display:block}
 [data-theme='dark'] .dock .i-moon{display:none}
@@ -428,6 +430,11 @@ body{overscroll-behavior:none}
       <circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17Z" fill="currentColor" stroke="none" opacity=".55"/>
     </svg>
   </button>
+  <button type="button" id="btn-refresh" title="强制刷新：绕过 CDN 缓存重新拉取" aria-label="强制刷新">
+    <svg class="i-refresh" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M20 11a8 8 0 1 0-2.6 5.9"/><path d="M20 4v7h-7"/>
+    </svg>
+  </button>
   <button type="button" id="btn-theme" title="切换明暗" aria-label="切换明暗">
     <svg class="i-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
       <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/>
@@ -544,6 +551,16 @@ body{overscroll-behavior:none}
     r.dataset.palette = next;
     store('brief.palette', next);
     syncMeta();
+  });
+
+  document.getElementById('btn-refresh').addEventListener('click', function () {
+    var btn = this;
+    btn.classList.add('is-spinning');
+    /* 加一个时间戳参数，绕开边缘缓存（EdgeOne 的 index.html 会缓存很久，
+       不换 URL 的话 must-revalidate 也不一定生效） */
+    var u = new URL(location.href);
+    u.searchParams.set('r', String(Date.now()));
+    setTimeout(function () { location.replace(u.toString()); }, 260);
   });
 
   document.getElementById('btn-theme').addEventListener('click', function () {
