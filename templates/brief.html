@@ -355,10 +355,14 @@ body{overscroll-behavior:none}
 .tab .tn{font-family:var(--mono);font-size:9.5px;color:var(--accent);letter-spacing:.06em}
 
 .pager{flex:1;display:flex;overflow-x:auto;overflow-y:hidden;
-  scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
+  scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;
+  /* 横向手势归 pager：不写这条，pane 的纵向滚动会把手势吃掉，手机上就滑不动 */
+  touch-action:pan-x pinch-zoom}
 .pager::-webkit-scrollbar{display:none}
 .pane{flex:0 0 100%;scroll-snap-align:start;overflow-y:auto;
-  overscroll-behavior:contain;padding:0 18px}
+  overscroll-behavior:contain;padding:0 18px;
+  /* 只认纵向，横向交给父级 pager —— iOS 上嵌套滚动容器会独占手势 */
+  touch-action:pan-y pinch-zoom}
 .pane-inner{max-width:720px;margin:0 auto;padding:10px 0 72px}
 
 .pane-head{display:flex;align-items:baseline;gap:9px;padding:4px 0 10px;
@@ -475,6 +479,29 @@ body{overscroll-behavior:none}
     if (e.key === 'ArrowRight') { go(current() + 1, true); }
     if (e.key === 'ArrowLeft') { go(current() - 1, true); }
   });
+
+  /* 触摸兜底：部分 WebView / 浏览器里，pane 的纵向滚动会吞掉横向手势，
+     这时原生 scroll-snap 不响应，手动补一次切屏。原生已经滚过的就不再插手。 */
+  var startX = 0, startY = 0, startLeft = 0, tracking = false;
+  pager.addEventListener('touchstart', function (e) {
+    if (e.touches.length !== 1) { tracking = false; return; }
+    startX = e.touches[0].clientX;
+    startY = e.touches[0].clientY;
+    startLeft = pager.scrollLeft;
+    tracking = true;
+  }, { passive: true });
+  pager.addEventListener('touchend', function (e) {
+    if (!tracking) return;
+    tracking = false;
+    var t = e.changedTouches && e.changedTouches[0];
+    if (!t) return;
+    var dx = t.clientX - startX;
+    var dy = t.clientY - startY;
+    if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy) * 1.2) return;
+    /* 原生滚过了（超过三成屏宽）说明手势被正常处理，不重复切 */
+    if (Math.abs(pager.scrollLeft - startLeft) > width() * 0.3) return;
+    go(Math.round(startLeft / width()) + (dx < 0 ? 1 : -1), true);
+  }, { passive: true });
 
   window.addEventListener('resize', function () { go(current(), false); });
 
