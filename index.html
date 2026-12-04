@@ -23,6 +23,32 @@
   } catch (e) {}
 })();
 </script>
+<script>
+/* 判断这台机器有没有「中文衬线」可用。用 canvas 量宽：候选字体装了的话，
+   量出来的宽度会跟纯 serif 兜底不同；没装则完全一致。 */
+(function () {
+  var r = document.documentElement;
+  try {
+    var q = new URLSearchParams(location.search).get('font');
+    if (q === 'sans') { r.classList.add('no-cjk-serif'); return; }
+    if (q === 'serif') return;
+  } catch (e) {}
+  try {
+    var ctx = document.createElement('canvas').getContext('2d');
+    var probeText = '汉字测试字体样张';
+    ctx.font = '40px serif';
+    var base = ctx.measureText(probeText).width;
+    var candidates = ['Songti SC', 'Noto Serif SC', 'Noto Serif CJK SC', 'Source Han Serif SC', 'STSong', 'SimSun'];
+    for (var i = 0; i < candidates.length; i += 1) {
+      ctx.font = '40px "' + candidates[i] + '", serif';
+      if (Math.abs(ctx.measureText(probeText).width - base) > 1) return;
+    }
+    r.classList.add('no-cjk-serif');
+  } catch (e) {
+    r.classList.add('no-cjk-serif');
+  }
+})();
+</script>
 <title>每日速递 · 2026-12-04</title>
 <style>
 /* ==== 设计令牌（构建时从 src/web/tokens.css 内联，保证单文件零外部请求） ==== */
@@ -450,6 +476,10 @@ body {
 }
 
 html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+/* 中文衬线缺席时（绝大多数安卓机没有 Songti / Noto Serif SC），
+   Charter / Georgia 只剩英文有字，中文会掉到系统黑体，一套标题里两种字重两种骨架。
+   这种时候整体退回无衬线，中英同源，比"英文衬线 + 中文黑体"整齐得多。 */
+html.no-cjk-serif{--serif:var(--sans)}
 body{
   margin:0;
   background:var(--bg);
@@ -842,7 +872,7 @@ body{overscroll-behavior:none}
 <div class="app">
   <header class="bar">
     <div class="bar-row">
-      <span class="bar-date">2026-12-04 周五</span><span class="bar-upd">10:04 更新</span>
+      <span class="bar-date">2026-12-04 周五</span><span class="bar-upd">10:38 更新</span>
       <button class="bar-btn" type="button" id="open-stats">过滤记录</button>
     </div>
     <nav class="tabs" id="tabs" aria-label="分类">
@@ -864,14 +894,44 @@ body{overscroll-behavior:none}
           <span class="no" aria-hidden="true">01</span>
           <span class="item-body">
             <span class="t">中央军委印发《关于加强和改进选人用人工作的若干措施》</span>
-            <span class="meta"><span class="src">澎湃新闻</span><span class="sep">·</span><span>第 2 位</span><span class="sep">·</span><span>607 赞</span></span>
+            <span class="meta"><span class="src">澎湃新闻</span><span class="sep">·</span><span>第 1 位</span><span class="sep">·</span><span>607 赞</span></span>
+          </span>
+          <span class="go" aria-hidden="true">↗</span>
+        </a>
+      </li>
+      <li class="item">
+        <a class="it" href="https://www.thepaper.cn/newsDetail_forward_34614009" target="_blank" rel="noopener noreferrer">
+          <span class="no" aria-hidden="true">02</span>
+          <span class="item-body">
+            <span class="t">南京大屠杀幸存者阮定东去世，在册的在世幸存者仅剩19人</span>
+            <span class="meta"><span class="src">澎湃新闻</span><span class="sep">·</span><span>第 4 位</span><span class="sep">·</span><span>88 赞</span></span>
+          </span>
+          <span class="go" aria-hidden="true">↗</span>
+        </a>
+      </li>
+      <li class="item">
+        <a class="it" href="https://www.thepaper.cn/newsDetail_forward_34616043" target="_blank" rel="noopener noreferrer">
+          <span class="no" aria-hidden="true">03</span>
+          <span class="item-body">
+            <span class="t">沈晓明被查，湖南省人大常委会党组、省政府党组、省政协党组：坚决拥护党中央决定</span>
+            <span class="meta"><span class="src">澎湃新闻</span><span class="sep">·</span><span>第 3 位</span><span class="sep">·</span><span>71 赞</span></span>
+          </span>
+          <span class="go" aria-hidden="true">↗</span>
+        </a>
+      </li>
+      <li class="item">
+        <a class="it" href="https://www.thepaper.cn/newsDetail_forward_34616826" target="_blank" rel="noopener noreferrer">
+          <span class="no" aria-hidden="true">04</span>
+          <span class="item-body">
+            <span class="t">华裔厨师倒在纽约地铁：遭围殴瘫痪，3名未成年嫌犯被控谋杀未遂</span>
+            <span class="meta"><span class="src">澎湃新闻</span><span class="sep">·</span><span>第 2 位</span><span class="sep">·</span><span>54 赞</span></span>
           </span>
           <span class="go" aria-hidden="true">↗</span>
         </a>
       </li>
       <li class="item">
         <a class="it" href="https://www.bbc.com/zhongwen/articles/ckr5g7z3dmljo/trad?at_medium=RSS&amp;at_campaign=rss" target="_blank" rel="noopener noreferrer">
-          <span class="no" aria-hidden="true">02</span>
+          <span class="no" aria-hidden="true">05</span>
           <span class="item-body">
             <span class="t">黃仁勳在聽證會承認「晶片被走私到中國」</span>
             <span class="d">黃仁勳歷經了三小時激烈的答問。美國總統特朗普在聽證會期間受訪稱仍然支持黃仁勳，但未來幾天「很容易改變主意」。</span>
@@ -881,18 +941,8 @@ body{overscroll-behavior:none}
         </a>
       </li>
       <li class="item">
-        <a class="it" href="https://www.thepaper.cn/newsDetail_forward_34613593" target="_blank" rel="noopener noreferrer">
-          <span class="no" aria-hidden="true">03</span>
-          <span class="item-body">
-            <span class="t">沈晓明被查，湖南省委常委会召开会议：坚决拥护党中央决定</span>
-            <span class="meta"><span class="src">澎湃新闻</span><span class="sep">·</span><span>第 1 位</span><span class="sep">·</span><span>179 赞</span></span>
-          </span>
-          <span class="go" aria-hidden="true">↗</span>
-        </a>
-      </li>
-      <li class="item">
         <a class="it" href="https://www.bbc.com/zhongwen/articles/cwlylgz180ldo/trad?at_medium=RSS&amp;at_campaign=rss" target="_blank" rel="noopener noreferrer">
-          <span class="no" aria-hidden="true">04</span>
+          <span class="no" aria-hidden="true">06</span>
           <span class="item-body">
             <span class="t">在太空建造AI數據中心：更環保的方案還是高風險的實驗？</span>
             <span class="d">美國監管機構批准SpaceX推進部署多達100萬顆衛星的計劃，引發專家批評。</span>
@@ -903,7 +953,7 @@ body{overscroll-behavior:none}
       </li>
       <li class="item">
         <a class="it" href="https://www.bbc.com/zhongwen/articles/cwm2my7v3j56o/trad?at_medium=RSS&amp;at_campaign=rss" target="_blank" rel="noopener noreferrer">
-          <span class="no" aria-hidden="true">05</span>
+          <span class="no" aria-hidden="true">07</span>
           <span class="item-body">
             <span class="t">中國微短劇熱潮下的監管風暴：「霸道總裁」、穿越劇等常見套路遭整治</span>
             <span class="d">中國當局表示，已下架約50萬部被認定為粗俗、內容重複或情節套路化的微短劇。</span>
@@ -914,7 +964,7 @@ body{overscroll-behavior:none}
       </li>
       <li class="item">
         <a class="it" href="https://www.bbc.com/zhongwen/articles/cx7v2053zm0eo/trad?at_medium=RSS&amp;at_campaign=rss" target="_blank" rel="noopener noreferrer">
-          <span class="no" aria-hidden="true">06</span>
+          <span class="no" aria-hidden="true">08</span>
           <span class="item-body">
             <span class="t">中國男子將一位日本女子推落東京鐵軌，將被控謀殺</span>
             <span class="d">該男子表示，他鎖定這名女子，是為了讓自己被判處死刑。</span>
@@ -925,7 +975,7 @@ body{overscroll-behavior:none}
       </li>
       <li class="item">
         <a class="it" href="https://www.bbc.com/zhongwen/articles/cq8j43l3ge3xo/trad?at_medium=RSS&amp;at_campaign=rss" target="_blank" rel="noopener noreferrer">
-          <span class="no" aria-hidden="true">07</span>
+          <span class="no" aria-hidden="true">09</span>
           <span class="item-body">
             <span class="t">俄羅斯襲烏克蘭多處25人死亡，德國駐基輔大使館受損</span>
             <span class="d">烏克蘭總統澤連斯基形容，這次的無人機攻擊是「絕對蓄意、肆無忌憚且卑劣的俄羅斯恐怖行徑」。</span>
@@ -935,8 +985,18 @@ body{overscroll-behavior:none}
         </a>
       </li>
       <li class="item">
+        <a class="it" href="https://www.thepaper.cn/newsDetail_forward_34618678" target="_blank" rel="noopener noreferrer">
+          <span class="no" aria-hidden="true">10</span>
+          <span class="item-body">
+            <span class="t">特朗普称打算撤换防长的报道不实</span>
+            <span class="meta"><span class="src">澎湃新闻</span><span class="sep">·</span><span>第 5 位</span><span class="sep">·</span><span>46 赞</span></span>
+          </span>
+          <span class="go" aria-hidden="true">↗</span>
+        </a>
+      </li>
+      <li class="item">
         <a class="it" href="https://www.bbc.com/zhongwen/articles/c83vg1v73ergo/trad?at_medium=RSS&amp;at_campaign=rss" target="_blank" rel="noopener noreferrer">
-          <span class="no" aria-hidden="true">08</span>
+          <span class="no" aria-hidden="true">11</span>
           <span class="item-body">
             <span class="t">黃仁勳將公開作證 美國議員稱其證詞與英偉達首席律師不一致</span>
             <span class="d">黃仁勳預計周四再接受美國國會議員質詢，而這次將是一場向公眾開放並進行網絡直播的聽證會。</span>
@@ -947,7 +1007,7 @@ body{overscroll-behavior:none}
       </li>
       <li class="item">
         <a class="it" href="https://www.bbc.com/zhongwen/articles/cmjwjyw14vyeo/trad?at_medium=RSS&amp;at_campaign=rss" target="_blank" rel="noopener noreferrer">
-          <span class="no" aria-hidden="true">09</span>
+          <span class="no" aria-hidden="true">12</span>
           <span class="item-body">
             <span class="t">中餐獲聯合國教科文組織非物質文化遺產地位</span>
             <span class="d">蘭州牛肉麵、腐乳和饅頭的製作技藝均是中國此次申報內容的一部分。</span>
@@ -958,7 +1018,7 @@ body{overscroll-behavior:none}
       </li>
       <li class="item">
         <a class="it" href="https://www.bbc.com/zhongwen/articles/c9ly4dym2p87o/trad?at_medium=RSS&amp;at_campaign=rss" target="_blank" rel="noopener noreferrer">
-          <span class="no" aria-hidden="true">10</span>
+          <span class="no" aria-hidden="true">13</span>
           <span class="item-body">
             <span class="t">朝鮮官媒：金正恩訪問中國天津</span>
             <span class="d">據朝中社，金正恩參觀了天津城市規劃展覽館，聽取有關城市布局及長遠發展項目的介紹，其後到訪天津古文化街。相關照片爆光。</span>
@@ -969,7 +1029,7 @@ body{overscroll-behavior:none}
       </li>
       <li class="item">
         <a class="it" href="https://www.bbc.com/zhongwen/articles/c6ewvjy28d4ro/trad?at_medium=RSS&amp;at_campaign=rss" target="_blank" rel="noopener noreferrer">
-          <span class="no" aria-hidden="true">11</span>
+          <span class="no" aria-hidden="true">14</span>
           <span class="item-body">
             <span class="t">股神巴菲特逝世：「世界上最偉大的投資者」承諾捐出自己的財富</span>
             <span class="d">這位被譽為「奧馬哈聖賢」的美國慈善家敦促其他億萬富翁捐出他們的大部分財富。</span>
@@ -980,7 +1040,7 @@ body{overscroll-behavior:none}
       </li>
       <li class="item">
         <a class="it" href="https://www.bbc.com/zhongwen/articles/cqx2e55k1z8eo/trad?at_medium=RSS&amp;at_campaign=rss" target="_blank" rel="noopener noreferrer">
-          <span class="no" aria-hidden="true">12</span>
+          <span class="no" aria-hidden="true">15</span>
           <span class="item-body">
             <span class="t">台灣九合一選舉：國民黨丟六縣市，鄭麗文鞠躬道歉但未提辭職</span>
             <span class="d">面對黨內逼退聲浪，國民黨主席鄭麗文首度為地方選舉失利致歉，但未提辭職。</span>
@@ -991,33 +1051,11 @@ body{overscroll-behavior:none}
       </li>
       <li class="item">
         <a class="it" href="https://www.bbc.com/zhongwen/articles/cqx2xe7x66n2o/trad?at_medium=RSS&amp;at_campaign=rss" target="_blank" rel="noopener noreferrer">
-          <span class="no" aria-hidden="true">13</span>
+          <span class="no" aria-hidden="true">16</span>
           <span class="item-body">
             <span class="t">輝達黃仁勳美國國會作證：不認為曾向黃樂洩漏感資訊</span>
             <span class="d">Nvidia黃仁勳在國會山莊接受委員質詢。他不認為自己向黃樂提供過敏感資訊，並承認在個人生活方面犯下的錯誤。特朗普（川普）稱其聲明誠實。</span>
             <span class="meta"><span class="src">BBC 中文</span><span class="sep">·</span><span>第 11 位</span></span>
-          </span>
-          <span class="go" aria-hidden="true">↗</span>
-        </a>
-      </li>
-      <li class="item">
-        <a class="it" href="https://www.bbc.com/zhongwen/articles/c8n50l3p9nq1o/trad?at_medium=RSS&amp;at_campaign=rss" target="_blank" rel="noopener noreferrer">
-          <span class="no" aria-hidden="true">14</span>
-          <span class="item-body">
-            <span class="t">BBC記者如何跟隨普京報導中美俄峰會</span>
-            <span class="d">中美俄領導人的歷史性峰會究竟只是一次象徵性的合照機會，還是三人正計劃重新塑造當今的世界秩序？BBC俄羅斯編輯史蒂夫·羅森伯格跟隨普京來到深圳，向他提出這個問題，並記錄下這段旅程。</span>
-            <span class="meta"><span class="src">BBC 中文</span><span class="sep">·</span><span>第 14 位</span></span>
-          </span>
-          <span class="go" aria-hidden="true">↗</span>
-        </a>
-      </li>
-      <li class="item">
-        <a class="it" href="https://www.bbc.com/zhongwen/articles/cw3dg0nl3ym0o/trad?at_medium=RSS&amp;at_campaign=rss" target="_blank" rel="noopener noreferrer">
-          <span class="no" aria-hidden="true">15</span>
-          <span class="item-body">
-            <span class="t">美國國防部稱中國測試新型太空武器，可擊中衛星</span>
-            <span class="d">路透社稍早引述匿名消息人士報導稱，中國測試的是一種動能武器系統（kinetic weapon system），可利用飛彈或其他投射物擊中衛星。</span>
-            <span class="meta"><span class="src">BBC 中文</span><span class="sep">·</span><span>第 19 位</span></span>
           </span>
           <span class="go" aria-hidden="true">↗</span>
         </a>
@@ -1053,11 +1091,11 @@ body{overscroll-behavior:none}
         </a>
       </li>
       <li class="item">
-        <a class="it" href="https://www.zhihu.com/question/2111930890460868895" target="_blank" rel="noopener noreferrer">
+        <a class="it" href="https://www.zhihu.com/question/2111901218402591505" target="_blank" rel="noopener noreferrer">
           <span class="no" aria-hidden="true">03</span>
           <span class="item-body">
-            <span class="t">如何看待DeepSeek发布AI 系统性风险管理政策，最强模型开源将面临更严审核？</span>
-            <span class="d">IT之家 12 月 3 日消息，DeepSeek 官网透明度中心显示，DeepSeek 在本月发布了一份名为《DeepSeekAI系统性风险管理政策摘要》文件。 文件提到，随着人工智能技术与创新的快速发展，模型能力大幅跃升。越来越多的研究表明，前沿通用人工智能模型可能已显现出引发系统性后果的风险潜力。此类风险通常被称为系统性风险、前沿风险（以下统称“系统性风险”）。 此次发布的政策旨在建立一套系统化、可操作、可演进的风险评估与管理框架，用以识别、衡量和缓解本团队在模型全生命周期中可能面临的上述系统性风险。 IT之家注意到，政策聚焦于 DeepSeek 所研发模型因其高影响力双重用途能力而可能产生的系统性风险，同时还制定了三级风险管理标准及相应的模型发布策略。L1 级：在同类基准比较下，模型能力低于当前最强的开源权重模型，允许上线提供服务并公开模型权重。L2 级：模型能力达到或超过最强的开源权重模型，但尚未达到全球前沿水平，发布前必须进行红线分析、实施严格的风险缓解措施，并获得明确批准，开源权重发布还须完成无护栏评测，并考虑分阶段发布。L3 级：模型能力达到或超过全球前沿水平，必须进行红线分析。除非能够证明剩余风险与安全红线之间存在充分的安全裕度，并完成内部记录，否则不得公开模型权重。 文件链接：​https://fe-static.deepseek.com/chat/transparency/a683d4a380e91fbd5582f08ac33b1afc314e51b3d335c5bdf1827cf536498e18.pdfDeepSeek 发布开源 AI 风险管控文件：设三道“防线”，或为未来更强模型设开源门槛</span>
+            <span class="t">金正恩逛天津拎走特产麻花、参观乳品公司现场喝牛奶，他首次对华国事访问为何去了天津？</span>
+            <span class="d">朝鲜劳动党总书记、国务委员长金正恩12月3日上午参观考察了天津市有关企业，实地了解中国在民生产业发展等方面的做法和经验。 独家视频丨金正恩参观天津市有关企业更多资讯请下载央视新闻客户端</span>
             <span class="meta"><span class="src">知乎热榜</span><span class="sep">·</span><span>第 5 位</span></span>
           </span>
           <span class="go" aria-hidden="true">↗</span>
@@ -1074,19 +1112,29 @@ body{overscroll-behavior:none}
         </a>
       </li>
       <li class="item">
-        <a class="it" href="https://www.zhihu.com/question/2111456186310595419" target="_blank" rel="noopener noreferrer">
+        <a class="it" href="https://www.zhihu.com/question/2111930890460868895" target="_blank" rel="noopener noreferrer">
           <span class="no" aria-hidden="true">05</span>
           <span class="item-body">
-            <span class="t">DeepSeek 单款模型周调用量达 100 万亿 Token 刷新纪录，这反映了什么？</span>
-            <span class="d">政事儿 问AI · 百万亿Token调用背后有哪些需求？ 央视财经消息，当地时间11月30日，总部位于美国旧金山的AI模型聚合平台OpenRouter公布了最新一周（11月23日至29日）的AI模型调用数据。 在文本类AI模型调用量排名前10的榜单中，来自中国企业的大模型占据7席，并包揽榜单前4位，这7席合计周调用量为165.94万亿Token。其中，来自DeepSeek（深度求索）旗下单款模型的周调用量达到100万亿Token，超过其余9款上榜模型的调用量之和，刷新平台历史纪录。 同期美国大模型占据3席，其合计周调用量为18.27万亿Token。 deepseek，刷新纪录</span>
+            <span class="t">如何看待DeepSeek发布AI 系统性风险管理政策，最强模型开源将面临更严审核？</span>
+            <span class="d">IT之家 12 月 3 日消息，DeepSeek 官网透明度中心显示，DeepSeek 在本月发布了一份名为《DeepSeekAI系统性风险管理政策摘要》文件。 文件提到，随着人工智能技术与创新的快速发展，模型能力大幅跃升。越来越多的研究表明，前沿通用人工智能模型可能已显现出引发系统性后果的风险潜力。此类风险通常被称为系统性风险、前沿风险（以下统称“系统性风险”）。 此次发布的政策旨在建立一套系统化、可操作、可演进的风险评估与管理框架，用以识别、衡量和缓解本团队在模型全生命周期中可能面临的上述系统性风险。 IT之家注意到，政策聚焦于 DeepSeek 所研发模型因其高影响力双重用途能力而可能产生的系统性风险，同时还制定了三级风险管理标准及相应的模型发布策略。L1 级：在同类基准比较下，模型能力低于当前最强的开源权重模型，允许上线提供服务并公开模型权重。L2 级：模型能力达到或超过最强的开源权重模型，但尚未达到全球前沿水平，发布前必须进行红线分析、实施严格的风险缓解措施，并获得明确批准，开源权重发布还须完成无护栏评测，并考虑分阶段发布。L3 级：模型能力达到或超过全球前沿水平，必须进行红线分析。除非能够证明剩余风险与安全红线之间存在充分的安全裕度，并完成内部记录，否则不得公开模型权重。 文件链接：​https://fe-static.deepseek.com/chat/transparency/a683d4a380e91fbd5582f08ac33b1afc314e51b3d335c5bdf1827cf536498e18.pdfDeepSeek 发布开源 AI 风险管控文件：设三道“防线”，或为未来更强模型设开源门槛</span>
             <span class="meta"><span class="src">知乎热榜</span><span class="sep">·</span><span>第 6 位</span></span>
           </span>
           <span class="go" aria-hidden="true">↗</span>
         </a>
       </li>
       <li class="item">
-        <a class="it" href="https://www.zhihu.com/question/2111523632942007889" target="_blank" rel="noopener noreferrer">
+        <a class="it" href="https://www.thepaper.cn/newsDetail_forward_34614668" target="_blank" rel="noopener noreferrer">
           <span class="no" aria-hidden="true">06</span>
+          <span class="item-body">
+            <span class="t">华中师范大学：全天候禁止携带犬只进入，将协同公安机关依法依规处置无主犬、流浪犬</span>
+            <span class="meta"><span class="src">澎湃社会</span><span class="sep">·</span><span>第 2 位</span><span class="sep">·</span><span>64 赞</span></span>
+          </span>
+          <span class="go" aria-hidden="true">↗</span>
+        </a>
+      </li>
+      <li class="item">
+        <a class="it" href="https://www.zhihu.com/question/2111523632942007889" target="_blank" rel="noopener noreferrer">
+          <span class="no" aria-hidden="true">07</span>
           <span class="item-body">
             <span class="t">早教账号让婴儿在零下 5 度雪天做冷空气浴，视频中新生儿衣着单薄，嘴唇冻得发紫，婴儿真能扛住这样冻吗？</span>
             <span class="d">近日，安徽合肥家长刘女士反映，其在社交平台上刷到有账号发布“尚澄140计划”的早教视频，视频中出生仅27天的新生儿衣着单薄，嘴唇冻得发紫。 刘女士称，经举报，目前该账号已下架前述新生儿“晨跑+冷空气浴”相关内容。 记者检索发现，“尚澄140计划”“尚澄在家早教”多个相关账号发布有婴幼儿、低龄儿童进行“冷空气浴”训练的视频内容，其中不乏“7个月婴儿衣着单薄，在零下5度、北风8级的雪天做‘冷空气浴’”“1岁8个月孩子在零下7度身着短袖坚持‘晨跑+冷空气浴’”“3岁孩子在零下14度天气身着单薄上衣及短裤做‘冷空气浴’”，还有“婴幼儿在寒潮天气坚持‘冷空气浴’”、低龄儿童“光脚在雪地跑步”等画面。 深圳市儿童医院儿科主任医师齐利峰者表示，“空气浴”实际上就是带孩子做户外活动，但盲目地对孩子做“冷空气浴”可能会产生不良影响。新生儿、婴幼儿自身产热不足，冷空气刺激会导致气道收缩，诱发心脏类疾病等严重不良后果。 “目前没有大样本、长时间观察研究认为，对新生儿及低月龄婴儿进行‘冷空气浴’会对以后的生长发育有帮助。从呼吸功能发育来看，孩子的肺部发育大概要到两三岁（部分早产儿甚至要到三四岁）才能发育完全。在早期成长阶段，应让孩子处于相对稳定的温度环境中，使肺部免受刺激。家长可以带孩子做适当的户外活动，但需注意避免在寒冷甚至寒潮天气让孩子衣着单薄做耐寒训练、光脚在雪地跑步，尤其对于有基础性疾病、体质偏弱、营养不良的孩子更不可取。”齐利峰强调。 “尚澄140早教”服务号此前发布多条涉及“冷空气浴”方面育儿科普，其中提及“不要凭感觉育儿，觉得‘会冻病’，实际上坚持下来的孩子，生病频率远低于过度保护的孩子”，还给出参考案例：“有先天疾病的孩子，坚持冷水浴、户外跑步，最终体质远超常人，甚至考上顶尖名校”。 齐利峰指出，“越是体质弱越要做这类底层锻炼”“先天疾病孩子坚持冷水浴考上名校”等说法及个案缺乏严谨数据论证，存有误导性，可能引发部分家长盲目效仿等风险。 对此，他建议，平台层面应加强对此类内容的审查力度，及时下架存不良诱导风险的“伪科普”内容，并对相关账号采取提示、警示甚至封禁等举措。家长也应增强风险判断能力，主动通过权威育儿指南、官方科普平台和正规儿保机构获取科学育儿知识，不要盲目听信“网络偏方”。若对孩子体质发育或锻炼方式存有疑虑，应咨询专业儿科医生。</span>
@@ -1096,31 +1144,21 @@ body{overscroll-behavior:none}
         </a>
       </li>
       <li class="item">
-        <a class="it" href="https://www.thepaper.cn/newsDetail_forward_34614668" target="_blank" rel="noopener noreferrer">
-          <span class="no" aria-hidden="true">07</span>
-          <span class="item-body">
-            <span class="t">华中师范大学：全天候禁止携带犬只进入，将协同公安机关依法依规处置无主犬、流浪犬</span>
-            <span class="meta"><span class="src">澎湃社会</span><span class="sep">·</span><span>第 2 位</span><span class="sep">·</span><span>64 赞</span></span>
-          </span>
-          <span class="go" aria-hidden="true">↗</span>
-        </a>
-      </li>
-      <li class="item">
         <a class="it" href="https://www.thepaper.cn/newsDetail_forward_34617935" target="_blank" rel="noopener noreferrer">
           <span class="no" aria-hidden="true">08</span>
           <span class="item-body">
             <span class="t">王虹向学生索要钱财？北京国际数学研究中心：非本人，谨防上当受骗</span>
-            <span class="meta"><span class="src">澎湃社会</span><span class="sep">·</span><span>第 3 位</span><span class="sep">·</span><span>435 赞</span></span>
+            <span class="meta"><span class="src">澎湃社会</span><span class="sep">·</span><span>第 3 位</span><span class="sep">·</span><span>447 赞</span></span>
           </span>
           <span class="go" aria-hidden="true">↗</span>
         </a>
       </li>
       <li class="item">
-        <a class="it" href="https://www.zhihu.com/question/2111901218402591505" target="_blank" rel="noopener noreferrer">
+        <a class="it" href="https://www.zhihu.com/question/2111845443449643577" target="_blank" rel="noopener noreferrer">
           <span class="no" aria-hidden="true">09</span>
           <span class="item-body">
-            <span class="t">金正恩逛天津拎走特产麻花、参观乳品公司现场喝牛奶，他首次对华国事访问为何去了天津？</span>
-            <span class="d">朝鲜劳动党总书记、国务委员长金正恩12月3日上午参观考察了天津市有关企业，实地了解中国在民生产业发展等方面的做法和经验。 独家视频丨金正恩参观天津市有关企业更多资讯请下载央视新闻客户端</span>
+            <span class="t">曾经被称为「纸黄金」的邮票如今转手流通困难，年轻人没兴趣是它失宠的原因吗？</span>
+            <span class="d">一张薄薄的邮票，曾经被圈内叫做纸黄金，承载过一代人关于捡漏、保值、资产增值的想象。现在行情掉头往下走，不是它本身的图案不好看，而是支撑它涨价的整套底层逻辑，已经悄悄碎掉了。很多家里压着厚厚集邮册的长辈，直到拿到市场问价才反应过来，自己守了十几年的宝贝，想要转手出去居然这么难。年轻人没兴趣，就是邮票失 邮票从曾经的“纸黄金”到现在没人要，老板称年轻人没兴趣，这是它失宠的原因吗？哪些收藏有类似的风险？</span>
             <span class="meta"><span class="src">知乎热榜</span><span class="sep">·</span><span>第 8 位</span></span>
           </span>
           <span class="go" aria-hidden="true">↗</span>
@@ -1138,30 +1176,8 @@ body{overscroll-behavior:none}
         </a>
       </li>
       <li class="item">
-        <a class="it" href="https://www.zhihu.com/question/2111811682771247442" target="_blank" rel="noopener noreferrer">
-          <span class="no" aria-hidden="true">11</span>
-          <span class="item-body">
-            <span class="t">怎么看中航工业的新款双模态5代机模型？</span>
-            <span class="d">我觉得应该是出口用的</span>
-            <span class="meta"><span class="src">知乎热榜</span><span class="sep">·</span><span>第 14 位</span></span>
-          </span>
-          <span class="go" aria-hidden="true">↗</span>
-        </a>
-      </li>
-      <li class="item">
-        <a class="it" href="https://www.zhihu.com/question/2111800876994262024" target="_blank" rel="noopener noreferrer">
-          <span class="no" aria-hidden="true">12</span>
-          <span class="item-body">
-            <span class="t">《知识分子》曝一博士生以审稿人身份向作者索款 2000 元，同行评议为何变成生意？如何看待这件事情？</span>
-            <span class="d">编者按：2000元换一次论文返修机会，7万元买一篇JCR一区论文。一位向《Scientific Reports》投稿的研究者收到了这样的报价。循着线索，马明恺博士发现索款者疑为国内某知名高校的在读博士生，但向期刊和高校举报后，迟迟等不到调查结果，反倒等来了熟人的说情和索款者的“道歉信”。 以下是马明恺博士的来稿。他同时向《知识分子》提供了23页的核查材料，汇集了来稿提到的索款截图、作者与期刊的往来及拒稿审稿意见，他向W教授及其所在大学学术委员会发送的邮件，两封道歉邮件等。 撰文｜马明恺 编辑｜张天祁 2026年9月的一天，一位做公共卫生研究的朋友给我发来一封邮件截图。当时，他基于“中国健康与养老追踪调查”（CHARLS）数据库撰写的一篇论文，正在国际期刊《Scientific Reports》送审。 邮件发件人自称是这篇论文的审稿人，邀请他添加QQ号码“进一步沟通审稿意见”。为了证明所言非虚，邮件里还附带了一张电脑屏幕照片，画面中清晰显示着他投稿论文的首页标题与作者信息。 我此前偶尔听过冒充审稿人索款的传闻，但这是第一次在身边亲眼见到。眼前的邮件让我第一次觉得，这种事离我们很近。 01 明码标价的审稿交易 朋友抱着搞清状况的心态加上了对方的QQ，没有打算付钱。验证通过后，对方几乎没有任何寒暄，直奔主题：“如果您给我一份审稿意见，我会给您提交大修或返修，另外请转2000元劳务”。 这句话听着客气，实则透着威胁，意思是交钱才给返修的机会，不交钱就别想过关。 更荒唐的是，同行评议本是学界默认的无偿义务，对方既违背保密规则私下要钱，又连审稿的力气都省了，直接让作者自己把评审意见写好发过去，自己只需在系统里点一下提交，就能平白拿走两千块劳务费。 要理解这件事的荒诞与严重性，需要先说明学术期刊通行的“单盲审稿”机制。在这种制度下，审稿人知道作者是谁，作者却不知道审稿人是谁；处理稿件的编辑掌握双方身份，并按保密规则保护审稿人的匿名性。 审稿人绕开投稿系统私下联系作者，我们首先难以判断真假，如果是真的，这种直接对学术论文评审规则的挑战与僭越让人难以接受。 朋友没有回应转账要求。9月27日，对方连续发来消息催促，先是要求“审稿意见注意一定要给你们自己能修改的建议，最好不要用AI写，请在十月十五日前给我审稿意见”。 紧接着，他又顺势推销起自己的业务：“另外如果需要文章的话也有现成的，不过多是针对2型糖尿病药物疗效评价的，可以保证是JCR 1区，给您独立一作，如果您两位需要共一也可以，7w左右，版面费自理。” 两天后，发现QQ无法直接转账，对方又发来一张微信收款码。朋友不愿屈从，又不希望影响在审稿件，只好采取“拖”字诀。 出于科研人员的职业敏感，我让朋友把全部通信记录转给我，试着追查账号背后的真实身份。最初，我们只掌握了一个QQ号、一个163邮箱，以及一张微信收款码。 打破僵局的，正是这张收款码暴露出的实名信息。在微信支付页面上，收款方昵称后方括号里显示着姓名实名的最后一个字。 按照期刊同行评议的常规逻辑，能接到这篇稿件审稿邀请的人，必然在公共健康和数据库流行病学领域有过发表记录。结合对方最初邮件署名以及邮箱前缀中的姓氏拼音，我们将排查范围锁定在“L姓、名字末字拼音为H”的研究者群体中。 顺着这条线索检索学术数据库，我们很快定位到国内某知名高校公共卫生学院的一名在读博士生（下称L某）。进一步核查发现，L某及其导师W教授的课题组长期围绕公共健康与慢性病数据库开展流行病学分析，发表记录与朋友这篇CHARLS队列研究的选题方向高度契合。从专业背景看，该课题组收到这篇稿件的审稿邀请，完全在情理之中。 起初我们十分谨慎，反复排查是否存在黑客入侵、AI润色泄密或第三方冒名顶替的可能。但随着收款码实名信息、学术发表记录与研究方向实现交叉印证，这些猜测被一一排除。 随着10月15日审稿截止日期临近，对方再次发来消息询问：“您好，请问还需要吗？” 这一次，朋友没有再周旋，直接在对话框里打出对方所在的高校学院名称，以及L某的真实姓名。 沉默一个小时后，对方回复了三个字，“非要搞”，并附上一个不屑的表情。 随后约一小时，投稿系统后台状态更新：一份审稿意见被正式提交。 02 期刊的躲闪，与一份 可疑的审稿意见 事实上，早在9月28日凌晨，也就是收到索款要求后的第一时间，朋友就已向《Scientific Reports》编辑部及出版方施普林格·自然（Springer Nature）的科研诚信团队发出紧急举报信。 在这封长信中，朋友附上了完整的中英文对照聊天截图、邮件原件，明确请求期刊采取五项具体措施：内部核查涉事邮箱与QQ号是否与受邀审稿人存在关联；保全审稿邀请记录、系统访问日志及已提交或待提交的审稿报告；一旦确认关联，立即排除受污染的审稿意见并另行指派独立审稿人；确保作者不因拒绝私下付款而遭到报复；若非受邀审稿人所为，则追查在审保密稿件是如何外泄的。 然而，直到10月6日，助理编辑才给出回复，全文只有寥寥数语：“我们邀请的审稿人邮箱地址与您提供的不同，因此请勿回复来自该地址的任何邮件。” 我们随即再次写信给编辑部，指出任谁都不可能只有一个邮箱，真要违规索款，也不可能傻到用投稿系统里登记的实名邮箱来发信。编辑部把核查停留在比对邮箱地址这一步，等于把实质性的敲诈指控搁在了一边。 尽管编辑部后来回复称已把材料转交内部团队评估调查，但审稿流程并没有因此暂停。 10月22日凌晨，朋友的论文不出意外被拒稿了。编辑给出的理由是“稿件存在太多方法学和质量问题，无法通过修改解决”。 随信附上的两份审稿意见耐人寻味。审稿人二的意见较为温和，提出了6条具体的统计细节与表述修改建议；审稿人一的意见则篇幅极长，罗列了多达9条“致命缺陷”，从“缺乏创新性”“XX指标构建缺乏验证”，到“XX组样本过少”等，几乎从头到尾否定了研究的价值。 我们仔细研读了审稿人一的报告，发现其中充斥着大量高度概括、模板化的批评话术，很大可能是AI生成。这让人想起此前在QQ上，对方曾特意叮嘱朋友“自己写一份能修改的审稿意见、不要用AI写”，看来他对这一套确实轻车熟路。 10月22日上午，朋友向期刊正式提出申诉，质疑在科研诚信调查尚未给出任何结论前，编辑部便直接采信审稿意见作出拒稿决定，可能使拒绝支付索款的作者承受了实质性的报复性后果。 03 正式举报石沉大海 私下“熟人”接连找上门 引用来源：</span>
-            <span class="meta"><span class="src">知乎热榜</span><span class="sep">·</span><span>第 15 位</span></span>
-          </span>
-          <span class="go" aria-hidden="true">↗</span>
-        </a>
-      </li>
-      <li class="item">
         <a class="it" href="https://www.zhihu.com/question/2111814769242142548" target="_blank" rel="noopener noreferrer">
-          <span class="no" aria-hidden="true">13</span>
+          <span class="no" aria-hidden="true">11</span>
           <span class="item-body">
             <span class="t">如何看待刘擎教授所说「现代教育不仅是完蛋了，而且是个残害」？</span>
             <span class="d">新一期《人间辩论小会》中，刘擎教授和姜思达对“追求效率会让更幸福还是更不幸”这个话题进行了辩论，刘擎教授持反方，觉得现在的社会在过于追求效率，导致模糊了人生目标，精力都放在了竞争、效率上面。 刘擎老师说现在的效率追赶得已经膨胀溢出了。 就拿教育来说，教育是培养，要因材施教。可是因材施教太慢了，就把培养变成了选拔，选拔本来是培养的衍生物，现在却变成了结果导向，用考试来塑造了培养。 如果假设每个人是猴子，要爬那个杆。但有的学生是鱼啊，适合爬杆的可能只有一两个，其他的要么是鱼、要么是昆虫，这种情况下，对于鱼和昆虫来说是幸运还是不幸呢。</span>
@@ -1171,8 +1187,19 @@ body{overscroll-behavior:none}
         </a>
       </li>
       <li class="item">
+        <a class="it" href="https://www.zhihu.com/question/2111456186310595419" target="_blank" rel="noopener noreferrer">
+          <span class="no" aria-hidden="true">12</span>
+          <span class="item-body">
+            <span class="t">DeepSeek 单款模型周调用量达 100 万亿 Token 刷新纪录，这反映了什么？</span>
+            <span class="d">政事儿 问AI · 百万亿Token调用背后有哪些需求？ 央视财经消息，当地时间11月30日，总部位于美国旧金山的AI模型聚合平台OpenRouter公布了最新一周（11月23日至29日）的AI模型调用数据。 在文本类AI模型调用量排名前10的榜单中，来自中国企业的大模型占据7席，并包揽榜单前4位，这7席合计周调用量为165.94万亿Token。其中，来自DeepSeek（深度求索）旗下单款模型的周调用量达到100万亿Token，超过其余9款上榜模型的调用量之和，刷新平台历史纪录。 同期美国大模型占据3席，其合计周调用量为18.27万亿Token。 deepseek，刷新纪录</span>
+            <span class="meta"><span class="src">知乎热榜</span><span class="sep">·</span><span>第 17 位</span></span>
+          </span>
+          <span class="go" aria-hidden="true">↗</span>
+        </a>
+      </li>
+      <li class="item">
         <a class="it" href="https://www.zhihu.com/question/2111762130399786967" target="_blank" rel="noopener noreferrer">
-          <span class="no" aria-hidden="true">14</span>
+          <span class="no" aria-hidden="true">13</span>
           <span class="item-body">
             <span class="t">为什么巴菲特几乎不买「医药股」？</span>
             <span class="d">在伯克希尔·哈撒韦的资产列表里，你几乎看不到一类公司：制药公司，尤其是生物制药或生物技术公司。 生物制药公司里唯一的例外大概是Biogen，2019年底，伯克希尔·哈撒韦建立了64万多股的仓位，价值约1.92亿美元。对普通股民来说这是巨款，可对于当时在股市的总仓位超过2400亿美元的伯克希尔·哈撒韦，这真的是毛毛雨。 巴菲特建仓Biogen还是这家生物制药公司历史上最特殊的时刻。2019年3月，Biogen宣布阿尔兹海默症新药aducanumab的两项3期临床研究失败，终止该药研发。10月，却来了个180度急转，称新分析显示试验没失败，将向FDA申请上市。 2021年6月7日，FDA极具争议地批准aducanumab加速上市。 不过巴菲特未必耐心地陪Biogen演了这整出大戏——财报显示在21年6月30日前，伯克希尔·哈撒韦已经清仓了。 除了Biogen这生物制药企业里唯一被巴菲特看上过的独苗，股神在2020年还短暂投资过默沙东、BMS等几家大型药企，但持有时间也不长。像默沙东的投资，在21年默沙东新冠抗病毒药上市前就全部撤出。 相比1988年购入后从未卖掉一股的可口可乐，这些药企管理层大概得吐血，自己的公司到底怎么了，股神能这么迫不及待把自己给踹了。 当地时间12月1日，据美国方面消息，伯克希尔·哈撒韦公司前董事长兼首席执行官沃伦·巴菲特去世，终年96岁。96岁巴菲特去世，去世前一周还在边吃雪糕边谈生意</span>
@@ -1182,11 +1209,11 @@ body{overscroll-behavior:none}
         </a>
       </li>
       <li class="item">
-        <a class="it" href="https://www.zhihu.com/question/2111529190994593358" target="_blank" rel="noopener noreferrer">
-          <span class="no" aria-hidden="true">15</span>
+        <a class="it" href="https://www.zhihu.com/question/2111811682771247442" target="_blank" rel="noopener noreferrer">
+          <span class="no" aria-hidden="true">14</span>
           <span class="item-body">
-            <span class="t">董路批评浮嶋敏执念高位逼抢致 U17 国足战术准备不足，这一观点是否合理？</span>
-            <span class="d">负于塞尔维亚之后，U17国足止步U17世界杯32强。媒体人董路再次发布视频批评浮嶋敏。 “至于说我们进了两个球，但并不是说塞尔维亚的防守多么的固若金汤。虽然说小组赛三场比赛一个球没丢，但被对手射门57脚，按照9脚进一个球，这是世界比赛一个大的数据。他本来应该丢6个球，但一个球没丢，也就是说他肯定会丢球的。” “我们进两个球，面对塞尔维亚的防守水平，其实是正常的，不正常的是我们丢了四个球。我一直在说呢，少丢一个球就等于进一个球，现在大家应该相信我这个说法了。” “浮嶋敏用三年的时间呢，有这么几个拳头产品，一个就是高位逼抢，他一直不太喜欢用高中锋，包括赵松源啊、张伯霖啊，包括亚洲杯打印尼、决赛打日本，赵松源都没有首发，大个啊他一直不太信任，不能够完成高位逼抢，他一直对高位逼抢有非常大的执念。” 在分析了前两个丢球之后，董路认为，“这两个球丢的，明摆着我们的战术准备不充分，比如说你想没想过对方会开大脚。如果你想过对手开大脚，那么你的前卫线和后卫线就应该保护好距离。你这个高位逼抢，所谓的埋伏基本上就落空了。2比0的落后，是跟教练组赛前的部署有关系的。这样的比赛，归结出来就是你的教练组准备不充分，不能归结为队员的问题。” 在分析第三个丢球时，董路认为，“至于门将，我想说一下，过去三年，包括集训比赛，他们用了十来个门将，结果选了一个代表中国队比赛最少的门将，经验是最少的，只是因为他个高，或者说他之前想树立的门将心理心态还不如他，结果就变成这样了。” “把第四个球算在南子勋的头上，可能因为南子勋是小将的吧，前几天说南子勋不是小将的，是清华附中培养的。这一失误呢，又成小将的了。怎么说呢，赵松源、邝兆镭、万项也是小将的。这么说，小将进球挺多的。” “南子勋我带了四年，我说过他是盯人最好的中卫，我可没说他是出球最好的中卫。为什么？我一直说让他打左中卫勉为其难。中卫是逆足啊，这就是一个雷。” 董路再批浮嶋敏：开大脚就会被教练骂，u17世界杯就是宝宝局</span>
+            <span class="t">怎么看中航工业的新款双模态5代机模型？</span>
+            <span class="d">我觉得应该是出口用的</span>
             <span class="meta"><span class="src">知乎热榜</span><span class="sep">·</span><span>第 19 位</span></span>
           </span>
           <span class="go" aria-hidden="true">↗</span>
@@ -1194,11 +1221,22 @@ body{overscroll-behavior:none}
       </li>
       <li class="item">
         <a class="it" href="https://www.zhihu.com/question/2111948118111544973" target="_blank" rel="noopener noreferrer">
-          <span class="no" aria-hidden="true">16</span>
+          <span class="no" aria-hidden="true">15</span>
           <span class="item-body">
             <span class="t">耿同学回应颜宁论文数据问题，称「身份越特殊，越要说清楚」，事件后续会如何发展？</span>
             <span class="d">前情提要：颜宁团队《Nature》论文遭 PubPeer 质疑，380 个数值完全一致，有可能涉及学术不端吗？ 耿同学的回应来了：身份越特殊，越要说清楚。说好的零容忍就是零容忍，差 0.1 也不是零容忍。颜老师本次的事件是树立官方零容忍形象的好时机。</span>
-            <span class="meta"><span class="src">知乎热榜</span><span class="sep">·</span><span>第 21 位</span></span>
+            <span class="meta"><span class="src">知乎热榜</span><span class="sep">·</span><span>第 22 位</span></span>
+          </span>
+          <span class="go" aria-hidden="true">↗</span>
+        </a>
+      </li>
+      <li class="item">
+        <a class="it" href="https://www.zhihu.com/question/2112088278602093602" target="_blank" rel="noopener noreferrer">
+          <span class="no" aria-hidden="true">16</span>
+          <span class="item-body">
+            <span class="t">黄仁勋出席参议院听证会，称美国必须赢得全球AI竞争，力挺开源模型，未与婚外情对象分享机密，如何解读？</span>
+            <span class="d">新华社消息，美国芯片巨头英伟达公司首席执行官黄仁勋3日上午出席国会参议院银行委员会举行的公开听证会，就维护美国在人工智能领域的优势和遵守芯片出口管制等话题接受质询。 黄仁勋当天在开场陈述中首先回顾了自己在美国的成长经历，并表示美国必须赢得全球人工智能领域的竞争，因为这对美国的国家安全和经济繁荣至关重要。 他表示，英伟达在贸易合规方面进行了大量投入，有专门团队聚焦于美国政府的出口管制政策。英伟达已新设首席合规官等岗位，董事会也已设立国家安全和出口控制监督委员会。 黄仁勋重申了他此前在众议院闭门听证会上的表态，说自己相信英伟达没有把受限制的芯片出售给据信会转移至中国的客户。他还否认曾与婚外情对象分享敏感或机密信息，并承诺加强其公司的国家安全保障措施。 黄仁勋再次强调，美国应当始终率先获得最先进的芯片，并且芯片数量应当比任何国家都多。他同时重申了开源模型对美国在人工智能领域的领先地位和创新自由的重要性。 本月1日，黄仁勋在众议院闭门听证会上说，英伟达将充分和无条件遵守美国政府的国家安全和出口管制法律，国家安全处于首要地位。（万重山）黄仁勋出席美国参议院听证会-新华网黄仁勋结束 12 小时闭门质询、否认泄密，特朗普说没问题就让他回去工作，这场调查本质是在争什么？</span>
+            <span class="meta"><span class="src">知乎热榜</span><span class="sep">·</span><span>第 23 位</span></span>
           </span>
           <span class="go" aria-hidden="true">↗</span>
         </a>
@@ -1212,8 +1250,28 @@ body{overscroll-behavior:none}
       <div class="pane-inner">
         <ol class="list">
       <li class="item">
-        <a class="it" href="https://www.36kr.com/p/4095872020300552" target="_blank" rel="noopener noreferrer">
+        <a class="it" href="https://www.36kr.com/p/4097110350267394" target="_blank" rel="noopener noreferrer">
           <span class="no" aria-hidden="true">01</span>
+          <span class="item-body">
+            <span class="t">新王 MiniMax M4 突袭，3T，谁说国模掉队了？</span>
+            <span class="meta"><span class="src">36氪</span><span class="sep">·</span><span>第 3 位</span></span>
+          </span>
+          <span class="go" aria-hidden="true">↗</span>
+        </a>
+      </li>
+      <li class="item">
+        <a class="it" href="https://www.36kr.com/p/4096279477109254" target="_blank" rel="noopener noreferrer">
+          <span class="no" aria-hidden="true">02</span>
+          <span class="item-body">
+            <span class="t">独家｜字节Seed首次分享大模型技术思考和路线</span>
+            <span class="meta"><span class="src">36氪</span><span class="sep">·</span><span>第 5 位</span></span>
+          </span>
+          <span class="go" aria-hidden="true">↗</span>
+        </a>
+      </li>
+      <li class="item">
+        <a class="it" href="https://www.36kr.com/p/4095872020300552" target="_blank" rel="noopener noreferrer">
+          <span class="no" aria-hidden="true">03</span>
           <span class="item-body">
             <span class="t">全球前七，唯一中国面孔，神秘「扫地僧」模型终结美系AI半年垄断</span>
             <span class="meta"><span class="src">36氪</span><span class="sep">·</span><span>第 2 位</span></span>
@@ -1222,78 +1280,48 @@ body{overscroll-behavior:none}
         </a>
       </li>
       <li class="item">
-        <a class="it" href="https://www.36kr.com/p/4097110350267394" target="_blank" rel="noopener noreferrer">
-          <span class="no" aria-hidden="true">02</span>
-          <span class="item-body">
-            <span class="t">新王 MiniMax M4 突袭，3T，谁说国模掉队了？</span>
-            <span class="meta"><span class="src">36氪</span><span class="sep">·</span><span>第 4 位</span></span>
-          </span>
-          <span class="go" aria-hidden="true">↗</span>
-        </a>
-      </li>
-      <li class="item">
-        <a class="it" href="https://www.36kr.com/p/4096279477109254" target="_blank" rel="noopener noreferrer">
-          <span class="no" aria-hidden="true">03</span>
-          <span class="item-body">
-            <span class="t">独家｜字节Seed首次分享大模型技术思考和路线</span>
-            <span class="meta"><span class="src">36氪</span><span class="sep">·</span><span>第 6 位</span></span>
-          </span>
-          <span class="go" aria-hidden="true">↗</span>
-        </a>
-      </li>
-      <li class="item">
-        <a class="it" href="https://www.36kr.com/p/4095873241645575" target="_blank" rel="noopener noreferrer">
+        <a class="it" href="https://www.36kr.com/p/4096250000261889" target="_blank" rel="noopener noreferrer">
           <span class="no" aria-hidden="true">04</span>
           <span class="item-body">
-            <span class="t">中国手机江湖20年，留下一位低调的全球玩家</span>
-            <span class="meta"><span class="src">36氪</span><span class="sep">·</span><span>第 5 位</span></span>
-          </span>
-          <span class="go" aria-hidden="true">↗</span>
-        </a>
-      </li>
-      <li class="item">
-        <a class="it" href="https://www.36kr.com/p/4096250000261889" target="_blank" rel="noopener noreferrer">
-          <span class="no" aria-hidden="true">05</span>
-          <span class="item-body">
             <span class="t">周大福「做空黄金」赚了13亿</span>
-            <span class="meta"><span class="src">36氪</span><span class="sep">·</span><span>第 8 位</span></span>
-          </span>
-          <span class="go" aria-hidden="true">↗</span>
-        </a>
-      </li>
-      <li class="item">
-        <a class="it" href="https://www.36kr.com/p/4096230457262848" target="_blank" rel="noopener noreferrer">
-          <span class="no" aria-hidden="true">06</span>
-          <span class="item-body">
-            <span class="t">突发：Anthropic、OpenAI等八大科技巨头罕见联合声明，HTTPS、SSH背后加密方法恐被破解</span>
             <span class="meta"><span class="src">36氪</span><span class="sep">·</span><span>第 7 位</span></span>
           </span>
           <span class="go" aria-hidden="true">↗</span>
         </a>
       </li>
       <li class="item">
+        <a class="it" href="https://www.36kr.com/p/4096230457262848" target="_blank" rel="noopener noreferrer">
+          <span class="no" aria-hidden="true">05</span>
+          <span class="item-body">
+            <span class="t">突发：Anthropic、OpenAI等八大科技巨头罕见联合声明，HTTPS、SSH背后加密方法恐被破解</span>
+            <span class="meta"><span class="src">36氪</span><span class="sep">·</span><span>第 6 位</span></span>
+          </span>
+          <span class="go" aria-hidden="true">↗</span>
+        </a>
+      </li>
+      <li class="item">
         <a class="it" href="https://www.36kr.com/p/4097141816263681" target="_blank" rel="noopener noreferrer">
-          <span class="no" aria-hidden="true">07</span>
+          <span class="no" aria-hidden="true">06</span>
           <span class="item-body">
             <span class="t">8点1氪丨12306新增“不要分配静音车厢”功能；iPhone Duo被曝因破裂太多，替换屏幕和零件不够用；比特币创2年来价格新低</span>
-            <span class="meta"><span class="src">36氪</span><span class="sep">·</span><span>第 3 位</span></span>
+            <span class="meta"><span class="src">36氪</span><span class="sep">·</span><span>第 4 位</span></span>
           </span>
           <span class="go" aria-hidden="true">↗</span>
         </a>
       </li>
       <li class="item">
         <a class="it" href="https://www.36kr.com/p/4096261676811008" target="_blank" rel="noopener noreferrer">
-          <span class="no" aria-hidden="true">08</span>
+          <span class="no" aria-hidden="true">07</span>
           <span class="item-body">
             <span class="t">大模型天才，集体转向机器人</span>
-            <span class="meta"><span class="src">36氪</span><span class="sep">·</span><span>第 11 位</span></span>
+            <span class="meta"><span class="src">36氪</span><span class="sep">·</span><span>第 10 位</span></span>
           </span>
           <span class="go" aria-hidden="true">↗</span>
         </a>
       </li>
       <li class="item">
         <a class="it" href="https://www.36kr.com/p/4095907975643652" target="_blank" rel="noopener noreferrer">
-          <span class="no" aria-hidden="true">09</span>
+          <span class="no" aria-hidden="true">08</span>
           <span class="item-body">
             <span class="t">价格比针剂更高，国内首个口服减重药线上开售：每月最低666元</span>
             <span class="meta"><span class="src">36氪</span><span class="sep">·</span><span>第 16 位</span></span>
@@ -1303,29 +1331,39 @@ body{overscroll-behavior:none}
       </li>
       <li class="item">
         <a class="it" href="https://www.36kr.com/p/4095866956710656" target="_blank" rel="noopener noreferrer">
-          <span class="no" aria-hidden="true">10</span>
+          <span class="no" aria-hidden="true">09</span>
           <span class="item-body">
             <span class="t">谷歌AI眼镜低调预告，两款Gemini 4新模型登场，能看能聊能同传</span>
-            <span class="meta"><span class="src">36氪</span><span class="sep">·</span><span>第 10 位</span></span>
-          </span>
-          <span class="go" aria-hidden="true">↗</span>
-        </a>
-      </li>
-      <li class="item">
-        <a class="it" href="https://www.36kr.com/p/4095825654759937" target="_blank" rel="noopener noreferrer">
-          <span class="no" aria-hidden="true">11</span>
-          <span class="item-body">
-            <span class="t">ChatGPT 四岁了，OpenAI 却迎来最糟糕的一年</span>
             <span class="meta"><span class="src">36氪</span><span class="sep">·</span><span>第 9 位</span></span>
           </span>
           <span class="go" aria-hidden="true">↗</span>
         </a>
       </li>
       <li class="item">
+        <a class="it" href="https://www.36kr.com/p/4095825654759937" target="_blank" rel="noopener noreferrer">
+          <span class="no" aria-hidden="true">10</span>
+          <span class="item-body">
+            <span class="t">ChatGPT 四岁了，OpenAI 却迎来最糟糕的一年</span>
+            <span class="meta"><span class="src">36氪</span><span class="sep">·</span><span>第 8 位</span></span>
+          </span>
+          <span class="go" aria-hidden="true">↗</span>
+        </a>
+      </li>
+      <li class="item">
         <a class="it" href="https://www.36kr.com/p/4096064876910464" target="_blank" rel="noopener noreferrer">
-          <span class="no" aria-hidden="true">12</span>
+          <span class="no" aria-hidden="true">11</span>
           <span class="item-body">
             <span class="t">AI编程工具，到了该“接烂摊子”的时候</span>
+            <span class="meta"><span class="src">36氪</span><span class="sep">·</span><span>第 14 位</span></span>
+          </span>
+          <span class="go" aria-hidden="true">↗</span>
+        </a>
+      </li>
+      <li class="item">
+        <a class="it" href="https://www.36kr.com/p/4097103784330247" target="_blank" rel="noopener noreferrer">
+          <span class="no" aria-hidden="true">12</span>
+          <span class="item-body">
+            <span class="t">DeepSeek改写规则，不是所有模型都能开源</span>
             <span class="meta"><span class="src">36氪</span><span class="sep">·</span><span>第 15 位</span></span>
           </span>
           <span class="go" aria-hidden="true">↗</span>
@@ -1342,10 +1380,10 @@ body{overscroll-behavior:none}
         </a>
       </li>
       <li class="item">
-        <a class="it" href="https://www.36kr.com/p/4097103784330247" target="_blank" rel="noopener noreferrer">
+        <a class="it" href="https://www.36kr.com/p/4097171469992966" target="_blank" rel="noopener noreferrer">
           <span class="no" aria-hidden="true">14</span>
           <span class="item-body">
-            <span class="t">DeepSeek改写规则，不是所有模型都能开源</span>
+            <span class="t">谷歌CEO亲晒抗癌AI，48小时，培养皿里的癌细胞没了</span>
             <span class="meta"><span class="src">36氪</span><span class="sep">·</span><span>第 18 位</span></span>
           </span>
           <span class="go" aria-hidden="true">↗</span>
@@ -1463,21 +1501,21 @@ body{overscroll-behavior:none}
         </a>
       </li>
       <li class="item">
-        <a class="it" href="https://www.ithome.com/0/103/6194.htm" target="_blank" rel="noopener noreferrer">
+        <a class="it" href="https://www.ithome.com/0/103/6555.htm" target="_blank" rel="noopener noreferrer">
           <span class="no" aria-hidden="true">09</span>
           <span class="item-body">
-            <span class="t">小米 Xiaomi 智能音箱 2 Pro 上架：球形设计搭配全新陪伴屏，内置超级小爱专家模式</span>
-            <span class="meta"><span class="src">IT之家</span><span class="sep">·</span><span>第 2 位</span></span>
+            <span class="t">告别“大黑边”！微信 iOS 版 8.0.81 全面适配 iPhone Duo，还有液态玻璃</span>
+            <span class="meta"><span class="src">IT之家</span><span class="sep">·</span><span>第 3 位</span></span>
           </span>
           <span class="go" aria-hidden="true">↗</span>
         </a>
       </li>
       <li class="item">
-        <a class="it" href="https://www.ithome.com/0/103/6555.htm" target="_blank" rel="noopener noreferrer">
+        <a class="it" href="https://www.ithome.com/0/103/6194.htm" target="_blank" rel="noopener noreferrer">
           <span class="no" aria-hidden="true">10</span>
           <span class="item-body">
-            <span class="t">告别“大黑边”！微信 iOS 版 8.0.81 全面适配 iPhone Duo，还有液态玻璃</span>
-            <span class="meta"><span class="src">IT之家</span><span class="sep">·</span><span>第 3 位</span></span>
+            <span class="t">小米 Xiaomi 智能音箱 2 Pro 上架：球形设计搭配全新陪伴屏，内置超级小爱专家模式</span>
+            <span class="meta"><span class="src">IT之家</span><span class="sep">·</span><span>第 2 位</span></span>
           </span>
           <span class="go" aria-hidden="true">↗</span>
         </a>
@@ -1560,157 +1598,77 @@ body{overscroll-behavior:none}
           <span class="no" aria-hidden="true">01</span>
           <span class="item-body">
             <span class="t">库里：我、哈登和克莱将占据历史三分榜前三，这太疯狂了</span>
-            <span class="meta"><span class="src">虎扑篮球</span><span class="sep">·</span><span>第 1 位</span><span class="sep">·</span><span>710 回复</span></span>
+            <span class="meta"><span class="src">虎扑篮球</span><span class="sep">·</span><span>第 1 位</span><span class="sep">·</span><span>725 回复</span></span>
           </span>
           <span class="go" aria-hidden="true">↗</span>
         </a>
       </li>
       <li class="item">
-        <a class="it" href="https://bbs.hupu.com/644404452.html" target="_blank" rel="noopener noreferrer">
+        <a class="it" href="https://bbs.hupu.com/644406093.html" target="_blank" rel="noopener noreferrer">
           <span class="no" aria-hidden="true">02</span>
           <span class="item-body">
-            <span class="t">Barling：蒙克赛后当众与威少视频电话，抱怨队友及教练组</span>
-            <span class="meta"><span class="src">虎扑篮球</span><span class="sep">·</span><span>第 2 位</span><span class="sep">·</span><span>469 回复</span></span>
+            <span class="t">克莱-汤普森投进2974记三分，超越雷-阿伦排历史三分榜第三</span>
+            <span class="meta"><span class="src">虎扑篮球</span><span class="sep">·</span><span>第 2 位</span><span class="sep">·</span><span>294 回复</span></span>
           </span>
           <span class="go" aria-hidden="true">↗</span>
         </a>
       </li>
       <li class="item">
-        <a class="it" href="https://bbs.hupu.com/644404096.html" target="_blank" rel="noopener noreferrer">
+        <a class="it" href="https://bbs.hupu.com/644389373.html" target="_blank" rel="noopener noreferrer">
           <span class="no" aria-hidden="true">03</span>
           <span class="item-body">
-            <span class="t">美媒：骑士陷入低迷，可为什么都把锅扣在哈登头上？</span>
-            <span class="meta"><span class="src">虎扑篮球</span><span class="sep">·</span><span>第 3 位</span><span class="sep">·</span><span>621 回复</span></span>
+            <span class="t">湖人队史球员40+分场次：科比122次第1、东契奇26次并列第4</span>
+            <span class="meta"><span class="src">虎扑篮球</span><span class="sep">·</span><span>第 3 位</span><span class="sep">·</span><span>539 回复</span></span>
           </span>
           <span class="go" aria-hidden="true">↗</span>
         </a>
       </li>
       <li class="item">
-        <a class="it" href="https://bbs.hupu.com/644404372.html" target="_blank" rel="noopener noreferrer">
+        <a class="it" href="https://bbs.hupu.com/644403932.html" target="_blank" rel="noopener noreferrer">
           <span class="no" aria-hidden="true">04</span>
           <span class="item-body">
-            <span class="t">布朗本赛季缺阵时76人胜率85.7%，出战时胜率75%</span>
-            <span class="meta"><span class="src">虎扑篮球</span><span class="sep">·</span><span>第 5 位</span><span class="sep">·</span><span>283 回复</span></span>
+            <span class="t">美媒：邓顿取消向儿童等人免费赠票，换成购买折扣座位</span>
+            <span class="meta"><span class="src">虎扑篮球</span><span class="sep">·</span><span>第 4 位</span><span class="sep">·</span><span>167 回复</span></span>
           </span>
           <span class="go" aria-hidden="true">↗</span>
         </a>
       </li>
       <li class="item">
-        <a class="it" href="https://bbs.hupu.com/644403790.html" target="_blank" rel="noopener noreferrer">
+        <a class="it" href="https://bbs.hupu.com/644399709.html" target="_blank" rel="noopener noreferrer">
           <span class="no" aria-hidden="true">05</span>
           <span class="item-body">
-            <span class="t">Fischer：若能加盟季后赛球队，拉文届时会认真考虑买断</span>
-            <span class="meta"><span class="src">虎扑篮球</span><span class="sep">·</span><span>第 7 位</span><span class="sep">·</span><span>235 回复</span></span>
+            <span class="t">美媒：约基奇这赛季是低谷年但还是场均接近三双，太疯狂了</span>
+            <span class="meta"><span class="src">虎扑篮球</span><span class="sep">·</span><span>第 5 位</span><span class="sep">·</span><span>175 回复</span></span>
           </span>
           <span class="go" aria-hidden="true">↗</span>
         </a>
       </li>
       <li class="item">
-        <a class="it" href="https://bbs.hupu.com/644401334.html" target="_blank" rel="noopener noreferrer">
+        <a class="it" href="https://bbs.hupu.com/644406709.html" target="_blank" rel="noopener noreferrer">
           <span class="no" aria-hidden="true">06</span>
           <span class="item-body">
-            <span class="t">詹姆斯是本赛季唯一场均15+6+6+命中率50%以上的非中锋球员</span>
-            <span class="meta"><span class="src">虎扑篮球</span><span class="sep">·</span><span>第 6 位</span><span class="sep">·</span><span>172 回复</span></span>
+            <span class="t">骑士官方：詹姆斯-哈登生涯总助攻数突破9000，历史第11人</span>
+            <span class="meta"><span class="src">虎扑篮球</span><span class="sep">·</span><span>第 8 位</span><span class="sep">·</span><span>36 回复</span></span>
           </span>
           <span class="go" aria-hidden="true">↗</span>
         </a>
       </li>
       <li class="item">
-        <a class="it" href="https://bbs.hupu.com/644404891.html" target="_blank" rel="noopener noreferrer">
+        <a class="it" href="https://bbs.hupu.com/644406508.html" target="_blank" rel="noopener noreferrer">
           <span class="no" aria-hidden="true">07</span>
           <span class="item-body">
-            <span class="t">国王经理谈蒙克拒绝上场：无论你是谁，教练让你打就必须打</span>
-            <span class="meta"><span class="src">虎扑篮球</span><span class="sep">·</span><span>第 8 位</span><span class="sep">·</span><span>179 回复</span></span>
+            <span class="t">Fischer：猛龙和老鹰是安东尼-戴维斯的潜在交易下家</span>
+            <span class="meta"><span class="src">虎扑篮球</span><span class="sep">·</span><span>第 9 位</span><span class="sep">·</span><span>31 回复</span></span>
           </span>
           <span class="go" aria-hidden="true">↗</span>
         </a>
       </li>
       <li class="item">
-        <a class="it" href="https://bbs.hupu.com/644390329.html" target="_blank" rel="noopener noreferrer">
+        <a class="it" href="https://bbs.hupu.com/644406777.html" target="_blank" rel="noopener noreferrer">
           <span class="no" aria-hidden="true">08</span>
           <span class="item-body">
-            <span class="t">火记晒出杰伦-格林身穿火箭、太阳、鹈鹕球衣照：物是人非</span>
-            <span class="meta"><span class="src">虎扑篮球</span><span class="sep">·</span><span>第 9 位</span><span class="sep">·</span><span>184 回复</span></span>
-          </span>
-          <span class="go" aria-hidden="true">↗</span>
-        </a>
-      </li>
-      <li class="item">
-        <a class="it" href="https://bbs.hupu.com/644404852.html" target="_blank" rel="noopener noreferrer">
-          <span class="no" aria-hidden="true">09</span>
-          <span class="item-body">
-            <span class="t">阿里纳斯：东契奇不必每场都拿高分，湖人需要更多人站出来</span>
-            <span class="meta"><span class="src">虎扑篮球</span><span class="sep">·</span><span>第 10 位</span><span class="sep">·</span><span>224 回复</span></span>
-          </span>
-          <span class="go" aria-hidden="true">↗</span>
-        </a>
-      </li>
-      <li class="item">
-        <a class="it" href="https://bbs.hupu.com/644405457.html" target="_blank" rel="noopener noreferrer">
-          <span class="no" aria-hidden="true">10</span>
-          <span class="item-body">
-            <span class="t">美媒：奥拉朱旺在1995年西决场均35.3分12.5板，他不可阻挡</span>
-            <span class="meta"><span class="src">虎扑篮球</span><span class="sep">·</span><span>第 11 位</span><span class="sep">·</span><span>169 回复</span></span>
-          </span>
-          <span class="go" aria-hidden="true">↗</span>
-        </a>
-      </li>
-      <li class="item">
-        <a class="it" href="https://bbs.hupu.com/644404792.html" target="_blank" rel="noopener noreferrer">
-          <span class="no" aria-hidden="true">11</span>
-          <span class="item-body">
-            <span class="t">国王经理：围绕埃卡夫建队将是首要任务，也会影响选帅方向</span>
-            <span class="meta"><span class="src">虎扑篮球</span><span class="sep">·</span><span>第 13 位</span><span class="sep">·</span><span>134 回复</span></span>
-          </span>
-          <span class="go" aria-hidden="true">↗</span>
-        </a>
-      </li>
-      <li class="item">
-        <a class="it" href="https://bbs.hupu.com/644405909.html" target="_blank" rel="noopener noreferrer">
-          <span class="no" aria-hidden="true">12</span>
-          <span class="item-body">
-            <span class="t">克莱第8次三分出手终于投进，目前三分进球数追平雷-阿伦</span>
-            <span class="meta"><span class="src">虎扑篮球</span><span class="sep">·</span><span>第 12 位</span><span class="sep">·</span><span>67 回复</span></span>
-          </span>
-          <span class="go" aria-hidden="true">↗</span>
-        </a>
-      </li>
-      <li class="item">
-        <a class="it" href="https://bbs.hupu.com/644405049.html" target="_blank" rel="noopener noreferrer">
-          <span class="no" aria-hidden="true">13</span>
-          <span class="item-body">
-            <span class="t">凯斯勒：弱侧篮板保护不只是我的责任，需要全队做好卡位</span>
-            <span class="meta"><span class="src">虎扑篮球</span><span class="sep">·</span><span>第 15 位</span><span class="sep">·</span><span>91 回复</span></span>
-          </span>
-          <span class="go" aria-hidden="true">↗</span>
-        </a>
-      </li>
-      <li class="item">
-        <a class="it" href="https://bbs.hupu.com/644403606.html" target="_blank" rel="noopener noreferrer">
-          <span class="no" aria-hidden="true">14</span>
-          <span class="item-body">
-            <span class="t">布伦森谈哈特当众戳自己屁股：绝对是他干过最离谱的事之一</span>
-            <span class="meta"><span class="src">虎扑篮球</span><span class="sep">·</span><span>第 14 位</span><span class="sep">·</span><span>73 回复</span></span>
-          </span>
-          <span class="go" aria-hidden="true">↗</span>
-        </a>
-      </li>
-      <li class="item">
-        <a class="it" href="https://bbs.hupu.com/644403181.html" target="_blank" rel="noopener noreferrer">
-          <span class="no" aria-hidden="true">15</span>
-          <span class="item-body">
-            <span class="t">Statmuse晒本赛季多名射手三分表现散点图：东契奇产量最高</span>
-            <span class="meta"><span class="src">虎扑篮球</span><span class="sep">·</span><span>第 16 位</span><span class="sep">·</span><span>23 回复</span></span>
-          </span>
-          <span class="go" aria-hidden="true">↗</span>
-        </a>
-      </li>
-      <li class="item">
-        <a class="it" href="https://bbs.hupu.com/644405886.html" target="_blank" rel="noopener noreferrer">
-          <span class="no" aria-hidden="true">16</span>
-          <span class="item-body">
-            <span class="t">科尔：我们确实非常依赖库里，但我们也缺少了其他球员</span>
-            <span class="meta"><span class="src">虎扑篮球</span><span class="sep">·</span><span>第 17 位</span><span class="sep">·</span><span>16 回复</span></span>
+            <span class="t">媒体：骑士阵中既有本赛季NBA里最快的球员，也有最慢的球员</span>
+            <span class="meta"><span class="src">虎扑篮球</span><span class="sep">·</span><span>第 10 位</span><span class="sep">·</span><span>7 回复</span></span>
           </span>
           <span class="go" aria-hidden="true">↗</span>
         </a>
@@ -1728,7 +1686,7 @@ body{overscroll-behavior:none}
           <span class="no" aria-hidden="true">01</span>
           <span class="item-body">
             <span class="t">云顶之弈第19赛季“棱彩音乐盛典”系列道具限时销售及相关活动公告</span>
-            <span class="meta"><span class="src">英雄联盟</span><span class="sep">·</span><span>第 2 位</span><span class="sep">·</span><span>60719 浏览</span></span>
+            <span class="meta"><span class="src">英雄联盟</span><span class="sep">·</span><span>第 2 位</span><span class="sep">·</span><span>60861 浏览</span></span>
           </span>
           <span class="go" aria-hidden="true">↗</span>
         </a>
@@ -1738,7 +1696,7 @@ body{overscroll-behavior:none}
           <span class="no" aria-hidden="true">02</span>
           <span class="item-body">
             <span class="t">19.1云顶之弈版本更新公告</span>
-            <span class="meta"><span class="src">英雄联盟</span><span class="sep">·</span><span>第 1 位</span><span class="sep">·</span><span>356 浏览</span></span>
+            <span class="meta"><span class="src">英雄联盟</span><span class="sep">·</span><span>第 1 位</span><span class="sep">·</span><span>362 浏览</span></span>
           </span>
           <span class="go" aria-hidden="true">↗</span>
         </a>
@@ -1758,7 +1716,7 @@ body{overscroll-behavior:none}
           <span class="no" aria-hidden="true">04</span>
           <span class="item-body">
             <span class="t">云顶之弈离子火花直播带货专场即将开启!</span>
-            <span class="meta"><span class="src">英雄联盟</span><span class="sep">·</span><span>第 3 位</span><span class="sep">·</span><span>3252 浏览</span></span>
+            <span class="meta"><span class="src">英雄联盟</span><span class="sep">·</span><span>第 3 位</span><span class="sep">·</span><span>3278 浏览</span></span>
           </span>
           <span class="go" aria-hidden="true">↗</span>
         </a>
@@ -1779,7 +1737,7 @@ body{overscroll-behavior:none}
           <span class="item-body">
             <span class="t">【云顶之弈】棱彩音乐盛典赛季——总部策划圆桌交流会</span>
             <span class="d">云顶之弈S19 棱彩音乐盛典 明日即将盛大开幕，弈起开躁！在赛季开启之前，生态创作者们和赛季设计负责人朱弈安（Julien）坐下来做了一场圆桌访谈，替大家问了不少想问的：这个赛季是怎么设计出来的？云顶接下来会如何发展？一起来听听他怎么说。</span>
-            <span class="meta"><span class="src">英雄联盟</span><span class="sep">·</span><span>第 4 位</span><span class="sep">·</span><span>1020 浏览</span></span>
+            <span class="meta"><span class="src">英雄联盟</span><span class="sep">·</span><span>第 4 位</span><span class="sep">·</span><span>1030 浏览</span></span>
           </span>
           <span class="go" aria-hidden="true">↗</span>
         </a>
@@ -1789,7 +1747,7 @@ body{overscroll-behavior:none}
           <span class="no" aria-hidden="true">07</span>
           <span class="item-body">
             <span class="t">开发者日志 云顶之弈：自然之力赛季回顾</span>
-            <span class="meta"><span class="src">英雄联盟</span><span class="sep">·</span><span>第 5 位</span><span class="sep">·</span><span>12755 浏览</span></span>
+            <span class="meta"><span class="src">英雄联盟</span><span class="sep">·</span><span>第 5 位</span><span class="sep">·</span><span>12777 浏览</span></span>
           </span>
           <span class="go" aria-hidden="true">↗</span>
         </a>
@@ -1883,11 +1841,11 @@ body{overscroll-behavior:none}
       <div class="pane-inner">
         <ol class="list">
       <li class="item">
-        <a class="it" href="https://bbs.hupu.com/644230359.html" target="_blank" rel="noopener noreferrer">
+        <a class="it" href="https://bbs.hupu.com/644346089.html" target="_blank" rel="noopener noreferrer">
           <span class="no" aria-hidden="true">01</span>
           <span class="item-body">
-            <span class="t">新加坡往事（完结）</span>
-            <span class="meta"><span class="src">虎扑恋爱区</span><span class="sep">·</span><span>第 1 位</span><span class="sep">·</span><span>565 回复</span></span>
+            <span class="t">女朋友160，85斤，很瘦，胸很大，很漂亮，她坦言和前男友曾经一夜6次，很难受</span>
+            <span class="meta"><span class="src">虎扑恋爱区</span><span class="sep">·</span><span>第 1 位</span><span class="sep">·</span><span>1698 回复</span></span>
           </span>
           <span class="go" aria-hidden="true">↗</span>
         </a>
@@ -1897,87 +1855,87 @@ body{overscroll-behavior:none}
           <span class="no" aria-hidden="true">02</span>
           <span class="item-body">
             <span class="t">你们有什么和前任比较难忘的事情嘛</span>
-            <span class="meta"><span class="src">虎扑恋爱区</span><span class="sep">·</span><span>第 2 位</span><span class="sep">·</span><span>358 回复</span></span>
+            <span class="meta"><span class="src">虎扑恋爱区</span><span class="sep">·</span><span>第 2 位</span><span class="sep">·</span><span>365 回复</span></span>
           </span>
           <span class="go" aria-hidden="true">↗</span>
         </a>
       </li>
       <li class="item">
-        <a class="it" href="https://bbs.hupu.com/643939559.html" target="_blank" rel="noopener noreferrer">
+        <a class="it" href="https://bbs.hupu.com/644354024.html" target="_blank" rel="noopener noreferrer">
           <span class="no" aria-hidden="true">03</span>
           <span class="item-body">
-            <span class="t">兄弟们帮我看看女朋友是不是约过p</span>
-            <span class="meta"><span class="src">虎扑恋爱区</span><span class="sep">·</span><span>第 3 位</span><span class="sep">·</span><span>412 回复</span></span>
+            <span class="t">男生看看男生这样回复还有追到的可能吗😭</span>
+            <span class="meta"><span class="src">虎扑恋爱区</span><span class="sep">·</span><span>第 3 位</span><span class="sep">·</span><span>192 回复</span></span>
           </span>
           <span class="go" aria-hidden="true">↗</span>
         </a>
       </li>
       <li class="item">
-        <a class="it" href="https://bbs.hupu.com/644365853.html" target="_blank" rel="noopener noreferrer">
+        <a class="it" href="https://bbs.hupu.com/644380881.html" target="_blank" rel="noopener noreferrer">
           <span class="no" aria-hidden="true">04</span>
           <span class="item-body">
-            <span class="t">跟漂亮的女生谈恋爱是什么体验？</span>
-            <span class="meta"><span class="src">虎扑恋爱区</span><span class="sep">·</span><span>第 4 位</span><span class="sep">·</span><span>303 回复</span></span>
+            <span class="t">跟高个女友 谈恋爱结婚</span>
+            <span class="meta"><span class="src">虎扑恋爱区</span><span class="sep">·</span><span>第 4 位</span><span class="sep">·</span><span>55 回复</span></span>
           </span>
           <span class="go" aria-hidden="true">↗</span>
         </a>
       </li>
       <li class="item">
-        <a class="it" href="https://bbs.hupu.com/644361849.html" target="_blank" rel="noopener noreferrer">
+        <a class="it" href="https://bbs.hupu.com/644148585.html" target="_blank" rel="noopener noreferrer">
           <span class="no" aria-hidden="true">05</span>
           <span class="item-body">
-            <span class="t">当前版本泛体制内普男大概率单一辈子</span>
-            <span class="meta"><span class="src">虎扑恋爱区</span><span class="sep">·</span><span>第 5 位</span><span class="sep">·</span><span>170 回复</span></span>
+            <span class="t">与暧昧对象的聊天记录有没有大佬帮我分析一下，感觉哥们要g了啊</span>
+            <span class="meta"><span class="src">虎扑恋爱区</span><span class="sep">·</span><span>第 5 位</span><span class="sep">·</span><span>79 回复</span></span>
           </span>
           <span class="go" aria-hidden="true">↗</span>
         </a>
       </li>
       <li class="item">
-        <a class="it" href="https://bbs.hupu.com/644292420.html" target="_blank" rel="noopener noreferrer">
+        <a class="it" href="https://bbs.hupu.com/644395574.html" target="_blank" rel="noopener noreferrer">
           <span class="no" aria-hidden="true">06</span>
           <span class="item-body">
-            <span class="t">分手一年想挽回看来难了，当初那么主动等我2年，现在怎么这么绝情</span>
-            <span class="meta"><span class="src">虎扑恋爱区</span><span class="sep">·</span><span>第 6 位</span><span class="sep">·</span><span>139 回复</span></span>
-          </span>
-          <span class="go" aria-hidden="true">↗</span>
-        </a>
-      </li>
-      <li class="item">
-        <a class="it" href="https://bbs.hupu.com/644401846.html" target="_blank" rel="noopener noreferrer">
-          <span class="no" aria-hidden="true">07</span>
-          <span class="item-body">
-            <span class="t">第一次打完球后，关系却有点疏远了</span>
-            <span class="meta"><span class="src">虎扑恋爱区</span><span class="sep">·</span><span>第 8 位</span><span class="sep">·</span><span>22 回复</span></span>
+            <span class="t">老弟犯了原则性问题，对象直接无缝衔接很难受兄弟们，想问问兄弟们我该怎么办</span>
+            <span class="meta"><span class="src">虎扑恋爱区</span><span class="sep">·</span><span>第 6 位</span><span class="sep">·</span><span>53 回复</span></span>
           </span>
           <span class="go" aria-hidden="true">↗</span>
         </a>
       </li>
       <li class="item">
         <a class="it" href="https://bbs.hupu.com/644402360.html" target="_blank" rel="noopener noreferrer">
-          <span class="no" aria-hidden="true">08</span>
+          <span class="no" aria-hidden="true">07</span>
           <span class="item-body">
             <span class="t">求助男朋友介意我不是白纸</span>
-            <span class="meta"><span class="src">虎扑恋爱区</span><span class="sep">·</span><span>第 9 位</span><span class="sep">·</span><span>32 回复</span></span>
+            <span class="meta"><span class="src">虎扑恋爱区</span><span class="sep">·</span><span>第 7 位</span><span class="sep">·</span><span>39 回复</span></span>
           </span>
           <span class="go" aria-hidden="true">↗</span>
         </a>
       </li>
       <li class="item">
-        <a class="it" href="https://bbs.hupu.com/644405266.html" target="_blank" rel="noopener noreferrer">
+        <a class="it" href="https://bbs.hupu.com/643904399.html" target="_blank" rel="noopener noreferrer">
+          <span class="no" aria-hidden="true">08</span>
+          <span class="item-body">
+            <span class="t">谈谈你们交女朋友是用的什么途径啊</span>
+            <span class="meta"><span class="src">虎扑恋爱区</span><span class="sep">·</span><span>第 8 位</span><span class="sep">·</span><span>26 回复</span></span>
+          </span>
+          <span class="go" aria-hidden="true">↗</span>
+        </a>
+      </li>
+      <li class="item">
+        <a class="it" href="https://bbs.hupu.com/644397585.html" target="_blank" rel="noopener noreferrer">
           <span class="no" aria-hidden="true">09</span>
           <span class="item-body">
-            <span class="t">小晒一下媳妇</span>
-            <span class="meta"><span class="src">虎扑恋爱区</span><span class="sep">·</span><span>第 10 位</span><span class="sep">·</span><span>4 回复</span></span>
+            <span class="t">为什么黄毛没经济、没建模。身边却总是不缺女人？</span>
+            <span class="meta"><span class="src">虎扑恋爱区</span><span class="sep">·</span><span>第 9 位</span><span class="sep">·</span><span>8 回复</span></span>
           </span>
           <span class="go" aria-hidden="true">↗</span>
         </a>
       </li>
       <li class="item">
-        <a class="it" href="https://bbs.hupu.com/644405501.html" target="_blank" rel="noopener noreferrer">
+        <a class="it" href="https://bbs.hupu.com/644399507.html" target="_blank" rel="noopener noreferrer">
           <span class="no" aria-hidden="true">10</span>
           <span class="item-body">
-            <span class="t">降温之后的丝袜 推荐一下</span>
-            <span class="meta"><span class="src">虎扑恋爱区</span><span class="sep">·</span><span>第 11 位</span><span class="sep">·</span><span>3 回复</span></span>
+            <span class="t">喜欢的人说也喜欢我，但是又不喜欢我。</span>
+            <span class="meta"><span class="src">虎扑恋爱区</span><span class="sep">·</span><span>第 10 位</span><span class="sep">·</span><span>5 回复</span></span>
           </span>
           <span class="go" aria-hidden="true">↗</span>
         </a>
@@ -2027,19 +1985,19 @@ body{overscroll-behavior:none}
         </li>
         <li>
           <span class="grp">明星八卦 &amp; 综艺</span>
-          <span class="bt">阿里纳斯：夸赞詹姆斯不是吹捧，乔丹粉丝刻意模仿乔丹才是</span>
+          <span class="bt">文胖：掘金几乎没有选秀资产，同时已触及二奢起征线</span>
           <span class="bb">虎扑篮球</span>
         </li>
         <li>
-          <span class="grp">短视频 / 网红热点</span>
-          <span class="bt">家人们，老公出轨了还能回归正常家庭吗，要</span>
-          <span class="bb">虎扑恋爱区</span>
+          <span class="grp">明星八卦 &amp; 综艺</span>
+          <span class="bt">美媒晒数据：东契奇和文班目前在MVP争夺战中难分伯仲</span>
+          <span class="bb">虎扑篮球</span>
         </li>
       </ul>
     </div>
   </details>
   <div class="colophon">
-    <span>10:04 生成</span>
+    <span>10:38 生成</span>
     <span><span>榜单全部正常</span></span>
     <a href="/settings">配置</a>
   </div>
