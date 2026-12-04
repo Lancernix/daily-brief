@@ -50,6 +50,18 @@ function toBigrams(text) {
 }
 
 /**
+ * 最长公共前缀长度（按归一化后的字符算）。
+ * 中文新闻标题的前几个字通常是「主体 + 事件」，前缀相同基本就是同一件事，
+ * 但两篇稿子的后半段（省委常委会 / 人大党组）差异很大，Jaccard 会掉到 0.5 以下。
+ */
+function commonPrefixLength(a, b) {
+  const len = Math.min(a.length, b.length)
+  let i = 0
+  while (i < len && a[i] === b[i]) i += 1
+  return i
+}
+
+/**
  * Jaccard 相似度。
  * @param {Set<string>} a
  * @param {Set<string>} b
@@ -88,23 +100,31 @@ export function dedupeItems(items, config) {
 
   const kept = []
   const gramsOf = new Map() // 保留项 -> 二元组，避免把调试字段写进输出
+  const normOf = new Map() // 保留项 -> 归一化标题，供前缀判据用
   const merged = []
 
   for (const item of ordered) {
-    const grams = toBigrams(normalizeTitle(item.title))
+    const norm = normalizeTitle(item.title)
+    const grams = toBigrams(norm)
     const lang = item.lang === 'en' ? 'en' : 'zh'
     // 只跟同语言的条目比：中英标题的字符二元组本来就零重叠，硬比只会白跑；
     // 真正的跨语言合并要翻译，不在这一层做。
-    const target = kept.find(
-      (candidate) =>
-        (candidate.lang === 'en' ? 'en' : 'zh') === lang &&
-        jaccard(gramsOf.get(candidate), grams) >= threshold,
-    )
+    const target = kept.find((candidate) => {
+      if ((candidate.lang === 'en' ? 'en' : 'zh') !== lang) return false
+      const score = jaccard(gramsOf.get(candidate), grams)
+      if (score >= threshold) return true
+      /* 同题但后半段分叉：澎湃会为同一起事件发多条通报
+         （「沈晓明被查，湖南省委常委会…」和「…省人大常委会党组…」），
+         Jaccard 只有 0.47，但前 8 个字符（主体+事件）完全一样。
+         只在前缀够长时放宽，避免「习近平会见美国总统」和「…日本首相」被误合。 */
+      return score >= 0.45 && commonPrefixLength(normOf.get(candidate), norm) >= 8
+    })
 
     if (!target) {
       const copy = { ...item, alsoOn: [] }
       kept.push(copy)
       gramsOf.set(copy, grams)
+      normOf.set(copy, norm)
       continue
     }
 
