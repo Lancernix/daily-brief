@@ -22,10 +22,6 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    env:
-      # 部署钩子：EdgeOne 的 Git 自动部署偶发不触发（仓库里连 webhook 都没有），
-      # 用钩子主动踢一次，把「构建」和「部署」解耦。没配 secret 就跳过这一步。
-      EDGEONE_HOOK: ${{ secrets.EDGEONE_DEPLOY_HOOK }}
     steps:
       - uses: actions/checkout@v4
 
@@ -60,11 +56,3 @@ jobs:
           git commit -m "chore: 更新速递 $(date +'%Y-%m-%d %H:%M')" || echo "页面无变化，跳过提交"
           git push origin site
 
-      - name: 触发 EdgeOne 部署
-        if: env.EDGEONE_HOOK != ''
-        run: |
-          # site 分支是 EdgeOne 的生产分支，但它的自动部署不一定会响应 push，
-          # 所以这里主动 POST 部署钩子；失败只告警，不让整个任务变红。
-          code=$(curl -sS -X POST "$EDGEONE_HOOK" -o /dev/null -w '%{http_code}' --max-time 30 || echo 000)
-          echo "deploy hook -> $code"
-          [ "$code" = "200" ] || [ "$code" = "201" ] || echo "::warning::部署钩子返回 $code"

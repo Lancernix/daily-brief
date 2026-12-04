@@ -464,3 +464,17 @@ FT 关掉之后财经只剩 36氪 一家，而 36氪 的内容越来越偏科技
 
 代价与边界：钩子是无鉴权的，泄露了别人能触发部署（不能改内容，产物仍来自仓库）。
 换来的是部署变成确定性事件——不依赖平台有没有收到 GitHub 的事件。
+
+### 结论（当日 10:25 修复）
+
+根因不是 webhook 丢了，是 **EdgeOne Makers 这个 GitHub App 没被授权访问 daily-brief**。
+判断依据不是仓库 hooks 列表——能正常部署的 siyuan-mem 仓库，hooks 同样是 0 条，
+因为 App 级 webhook 挂在 App 上，不会出现在仓库里。要看「这个仓库有没有装那个 App」。
+
+在 GitHub → Settings → Applications → Installed GitHub Apps → EdgeOne Makers
+→ Repository access 里勾上 daily-brief 之后，往 site 推一个空提交，25 秒后
+Last-Modified 从 02:11:06 变成 02:24:57，自动部署恢复，不需要手动点。
+
+因此把上一段加的钩子方案撤了（site-deploy.yml 删除、daily-brief.yml 里的触发步骤移除），
+避免一次 push 部署两次。钩子本身仍然可用，真再遇到事件丢失，控制台建一个钩子、
+在 workflow 末尾加一行 curl 就能接回来。
